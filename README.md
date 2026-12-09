@@ -78,26 +78,30 @@ git pull origin main
 
 ## 4. Phân công 15 địa điểm và Định mức thu thập dữ liệu
 
-### 4.1. Danh sách 15 vị trí khảo sát
-Mỗi thành viên phụ trách cố định **5 vị trí** nhằm đảm bảo tính đồng nhất thiết bị trên từng nhóm môi trường:
+## 4. Phân công 15 địa điểm và Định mức thu thập dữ liệu
+
+### 4.1. Phân công thành viên và Danh sách 15 vị trí khảo sát
+* **TV1 – Thư:** Phụ trách Dữ liệu, tiền xử lý, thống kê mô tả và đo 5 vị trí (`L01` – `L05`).
+* **TV2 – Vy:** Phụ trách Mô hình Xích Markov và đo 5 vị trí (`L06` – `L10`).
+* **TV3 – Châu:** Phụ trách Mô hình Poisson, Monte Carlo và đo 5 vị trí (`L11` – `L15`).
 
 | Mã vị trí | Tên khu vực | Tòa / Vị trí cụ thể | Môi trường | Phụ trách |
 | :--- | :--- | :--- | :--- | :--- |
-| **L01** | Tòa E Tầng 1 | Hành lang tầng 1 tòa E | Indoor | **TV1** |
-| **L02** | Hội trường E | Hội trường tầng 12 tòa E | Indoor | **TV1** |
-| **L03** | Tòa B Tầng 1 | Sảnh tầng 1 tòa B | Indoor | **TV1** |
-| **L04** | Tòa B Tầng 4 | Hành lang tầng 4 tòa B | Indoor | **TV1** |
-| **L05** | Tòa B Tầng 8 | Hành lang tầng 8 tòa B | Indoor | **TV1** |
-| **L06** | Tòa C Tầng 2 | Hành lang khu học tập tầng 2 tòa C | Indoor | **TV2** |
-| **L07** | Hội trường A | Hội trường tầng 3 tòa A | Indoor | **TV2** |
-| **L08** | Thư viện A | Khu tự học thư viện tòa A | Indoor | **TV2** |
-| **L09** | Tòa E Tầng 5 | Hành lang tầng 5 tòa E | Indoor | **TV2** |
-| **L10** | Tòa E Tầng 9 | Hành lang tầng 9 tòa E | Indoor | **TV2** |
-| **L11** | Đường đi căn tin | Đường đi tới Nhà phục vụ sinh viên (căn tin) | Outdoor | **TV3** |
-| **L12** | Sân trường UIT | Trước chữ *Welcome to UIT* | Outdoor | **TV3** |
-| **L13** | Hầm xe tòa B | Khu vực trung tâm hầm xe tòa B | Basement | **TV3** |
-| **L14** | Tòa B Tầng 2 | Hành lang tầng 2 tòa B | Indoor | **TV3** |
-| **L15** | Tòa E Tầng 3 | Hành lang tầng 3 tòa E | Indoor | **TV3** |
+| **L01** | Tòa E Tầng 1 | Hành lang tầng 1 tòa E | Indoor | **TV1 (Thư)** |
+| **L02** | Hội trường E | Hội trường tầng 12 tòa E | Indoor | **TV1 (Thư)** |
+| **L03** | Tòa B Tầng 1 | Sảnh tầng 1 tòa B | Indoor | **TV1 (Thư)** |
+| **L04** | Tòa B Tầng 4 | Hành lang tầng 4 tòa B | Indoor | **TV1 (Thư)** |
+| **L05** | Tòa B Tầng 8 | Hành lang tầng 8 tòa B | Indoor | **TV1 (Thư)** |
+| **L06** | Tòa C Tầng 2 | Hành lang khu học tập tầng 2 tòa C | Indoor | **TV2 (Vy)** |
+| **L07** | Hội trường A | Hội trường tầng 3 tòa A | Indoor | **TV2 (Vy)** |
+| **L08** | Thư viện A | Khu tự học thư viện tòa A | Indoor | **TV2 (Vy)** |
+| **L09** | Tòa E Tầng 5 | Hành lang tầng 5 tòa E | Indoor | **TV2 (Vy)** |
+| **L10** | Tòa E Tầng 9 | Hành lang tầng 9 tòa E | Indoor | **TV2 (Vy)** |
+| **L11** | Đường đi căn tin | Đường đi tới Nhà phục vụ sinh viên (căn tin) | Outdoor | **TV3 (Châu)** |
+| **L12** | Sân trường UIT | Trước chữ *Welcome to UIT* | Outdoor | **TV3 (Châu)** |
+| **L13** | Hầm xe tòa B | Khu vực trung tâm hầm xe tòa B | Basement | **TV3 (Châu)** |
+| **L14** | Tòa B Tầng 2 | Hành lang tầng 2 tòa B | Indoor | **TV3 (Châu)** |
+| **L15** | Tòa E Tầng 3 | Hành lang tầng 3 tòa E | Indoor | **TV3 (Châu)** |
 
 ### 4.2. Định mức phiên đo cho mỗi vị trí
 Tại mỗi địa điểm, thành viên phụ trách đo đủ **6 phiên** (mỗi phiên kéo dài **15 phút = 900 giây**):
@@ -164,20 +168,23 @@ python scripts/wifi_collector.py --session <MA_PHIEN> --crowd <MAT_DO> --note "<
 
 ---
 
-## 6. Lưu trữ và Bàn giao dữ liệu
+## 6. Lưu trữ và Bàn giao dữ liệu qua Google Drive
 
-1. **Vị trí file tự động lưu sau mỗi phiên:**
-   * **File dữ liệu từng giây:** Tự động tạo thư mục theo thành viên và lưu tại:
-     * Thành viên 1: `data/raw/member_1/<MA_PHIEN>_<NGAY_GIO>.csv`
-     * Thành viên 2: `data/raw/member_2/<MA_PHIEN>_<NGAY_GIO>.csv`
-     * Thành viên 3: `data/raw/member_3/<MA_PHIEN>_<NGAY_GIO>.csv`
+1. **Vị trí file tự động lưu trên máy cá nhân sau mỗi phiên:**
+   * **File dữ liệu từng giây:**
+     * **Thư (`TV1`):** `data/raw/member_1/<MA_PHIEN>_<NGAY_GIO>.csv`
+     * **Vy (`TV2`):** `data/raw/member_2/<MA_PHIEN>_<NGAY_GIO>.csv`
+     * **Châu (`TV3`):** `data/raw/member_3/<MA_PHIEN>_<NGAY_GIO>.csv`
    * **File nhật ký phiên đo:** Tự động ghi thêm 1 dòng tóm tắt vào `data/metadata/session_log.csv`.
 2. **Quy tắc bảo toàn dữ liệu:**
-   * Tuyệt đối **không mở file CSV thô bằng Excel rồi bấm Save** (Excel tự động đổi định dạng cột `timestamp` làm hỏng dữ liệu thời gian). Chỉ xem file bằng VS Code hoặc Notepad.
+   * Tuyệt đối **không mở file CSV thô bằng Excel rồi bấm Save** (Excel tự đổi định dạng cột `timestamp` làm hỏng dữ liệu thời gian). Chỉ xem file bằng VS Code hoặc Notepad.
    * Mỗi file đo đủ 15 phút sẽ có **1.801 dòng** (1 dòng tiêu đề + 900 giây $\times$ 2 đích đo).
-3. **Cách gửi dữ liệu cho nhóm:**
-   * File `.gitignore` đã chặn không đẩy thư mục `data/raw/` lên GitHub để tránh nặng repository.
-   * Cuối mỗi ngày đo, TV2 và TV3 nén thư mục `data/raw/member_2` (hoặc `member_3`) kèm file `data/metadata/session_log.csv` gửi lên thư mục Google Drive chung của nhóm để TV1 chạy script kiểm tra và gộp dữ liệu.
+3. **Cách tải dữ liệu lên Google Drive chung của nhóm:**
+   * Link Google Drive lưu trữ dữ liệu: `<DÁN_LINK_GOOGLE_DRIVE_CỦA_NHÓM_VÀO_ĐÂY>`
+   * Cuối mỗi ngày đo, các thành viên tải toàn bộ file trong thư mục `member_X` và file `data/metadata/session_log.csv` vào đúng thư mục cá nhân trên Drive:
+     * **Thư (`TV1`):** Tải lên thư mục **`Thư_data`**
+     * **Vy (`TV2`):** Tải lên thư mục **`Vy_Data`**
+     * **Châu (`TV3`):** Tải lên thư mục **`Châu_data`**
 
 ---
 
