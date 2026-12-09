@@ -166,6 +166,17 @@ python scripts/wifi_collector.py --session <MA_PHIEN> --crowd <MAT_DO> --note "<
 
 *Mẹo thao tác nhanh:* Bạn có thể chạy lệnh mà không cần truyền tham số (`python scripts/wifi_collector.py`), chương trình sẽ tự hiện menu nhắc bạn nhập mã phiên và chọn mật độ người từ bàn phím.
 
+### 5.4. Quy tắc xử lý khi không bắt được 1 mạng hoặc cả 2 mạng
+Tuyệt đối **không chạy đo 15 phút khi laptop chưa kết nối được vào mạng mục tiêu**. Script `wifi_collector.py` sẽ tự động kiểm tra sóng và bắn thử 3 gói tin trước khi đo:
+
+1. **Chỉ bắt được `UIT Public`, không vào được mạng `UIT` (lỗi xác thực 802.1X hoặc không hiện sóng):**
+   * Thử bấm **Forget** (Quên mạng) `UIT` trên Windows và đăng nhập lại tài khoản sinh viên tối đa 2 lần.
+   * Nếu vẫn không kết nối được: Chạy lệnh đo phiên `..._UIT_...` như bình thường; khi script báo lệch mạng hoặc không có Internet, chọn phím **`1`** để hệ thống tự động đánh dấu phiên đó là **`Unavailable`** trong `config/collection_plan.csv`, sau đó chuyển sang đo mạng `UIT Public`.
+2. **Cả 2 mạng đều không kết nối được (vùng chết sóng ở hầm xe B hoặc góc khuất):**
+   * Di chuyển laptop trong bán kính **5–10 mét** ra gần hành lang trung tâm, sảnh thang máy hoặc phía dưới cục phát Wi-Fi (Access Point) sao cho cường độ sóng (`Signal`) đạt từ **40%** trở lên rồi tiến hành đo.
+   * Nếu toàn bộ khu vực đó đều mất sóng hoàn toàn, nhóm thống nhất đổi sang tầng/vị trí khác có sóng yếu–trung bình và cập nhật lại `config/locations.csv`.
+3. **Đang đo giữa chừng thì bị rớt mạng:**
+   * Giữ nguyên laptop và để script chạy đủ 900 giây. Các lần mất kết nối và tự kết nối lại giữa phiên là dữ liệu hợp lệ của đề tài.
 ---
 
 ## 6. Lưu trữ và Bàn giao dữ liệu qua Google Drive
@@ -217,6 +228,9 @@ python scripts/wifi_collector.py --session <MA_PHIEN> --crowd <MAT_DO> --note "<
 ### 7.4. Lưu ý kỹ thuật quan trọng (Dành cho TV2 và TV3)
 * **Bắt buộc lọc `target == "Internet"` (`1.1.1.1`) khi chạy mô hình:** Qua kiểm thử thực tế tại UIT, địa chỉ `Gateway` nội bộ (`10.45.0.1`) có cơ chế giới hạn tốc độ phản hồi ICMP (ICMP rate-limiting) nên thường xuyên báo Timeout ngay cả khi mạng vẫn truy cập Internet bình thường. Do đó, chuỗi `Internet` (`1.1.1.1`) phản ánh chính xác trải nghiệm kết nối thực tế của người dùng và phải được dùng làm biến đầu vào chính cho cả Xích Markov lẫn Quá trình Poisson.
 
+### 7.5. Xử lý dữ liệu đối với các phiên `Unavailable`
+* Các phiên đánh dấu `Unavailable` không bị tính là đo thiếu tiến độ, mà được tổng hợp thành chỉ số **Tỷ lệ khả dụng vùng phủ (Availability Rate)** của mạng `UIT` so với `UIT Public` tại UIT.
+* Khi chạy kiểm định so sánh chất lượng giữa hai mạng, Vy (`TV2`) và Châu (`TV3`) lọc điều kiện `both_ssids_available == 1` trong các file ở `data/processed/` để chỉ đối chiếu trên tập các địa điểm và khung giờ bắt được đồng thời cả hai mạng.
 ---
 
 ## 8. Xử lý sự cố thường gặp

@@ -21,8 +21,11 @@ DEFAULT_DURATION_SEC = 900  # 15 phút
 PING_TIMEOUT_MS = 850       # < 1000ms để đảm bảo chu kỳ 1 giây không bị chồng lấn
 
 
-def get_windows_wifi_ssid() -> str:
-    """Lấy tên SSID Wi-Fi đang kết nối trên Windows."""
+def get_windows_wifi_info() -> tuple[str, int | None]:
+    """Lấy tên SSID Wi-Fi đang kết nối và cường độ tín hiệu (%) trên Windows."""
+    ssid = "UNKNOWN"
+    signal_pct = None
+    state = ""
     try:
         output = subprocess.check_output(
             ["netsh", "wlan", "show", "interfaces"],
@@ -32,13 +35,24 @@ def get_windows_wifi_ssid() -> str:
         )
         for line in output.splitlines():
             line_stripped = line.strip()
-            if line_stripped.startswith("SSID") and not line_stripped.startswith("BSSID"):
+            if line_stripped.startswith("State"):
                 parts = line_stripped.split(":", 1)
                 if len(parts) == 2:
-                    return parts[1].strip()
+                    state = parts[1].strip().lower()
+            elif line_stripped.startswith("SSID") and not line_stripped.startswith("BSSID"):
+                parts = line_stripped.split(":", 1)
+                if len(parts) == 2:
+                    ssid = parts[1].strip()
+            elif line_stripped.startswith("Signal"):
+                match = re.search(r"(\d+)\s*%", line_stripped)
+                if match:
+                    signal_pct = int(match.group(1))
     except Exception:
         pass
-    return "UNKNOWN"
+
+    if state and state != "connected":
+        return "UNKNOWN", None
+    return ssid, signal_pct
 
 
 def get_windows_default_gateway() -> str:
@@ -86,6 +100,17 @@ def ping_once(host: str, timeout_ms: int = PING_TIMEOUT_MS) -> tuple[float | Non
     return None, 1
 
 
+def preflight_internet_check(host: str = EXTERNAL_TARGET, attempts: int = 3) -> int:
+    """Bắn thử 3 gói ping trước khi đo chính thức để tránh đo 15 phút tại vùng chết sóng."""
+    success = 0
+    for _ in range(attempts):
+        _, loss = ping_once(host, timeout_ms=1000)
+        if loss == 0:
+            success += 1
+        time.sleep(0.3)
+    return success
+
+
 def classify_status(latency_ms: float | None, packet_loss: int) -> str:
     if packet_loss == 1 or latency_ms is None:
         return "Disconnected"
@@ -104,6 +129,28 @@ def load_csv_dict(path: Path, key_col: str) -> dict[str, dict]:
     return data
 
 
+def mark_plan_status(session_id: str, new_status: str):
+    """Cập nhật trạng thái (Completed / Unavailable) vào config/collection_plan.csv."""
+    if not PLAN_FILE.exists():
+        return
+    with open(PLAN_FILE, mode="r", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        fieldnames = reader.fieldnames
+        rows = list(reader)
+    if not fieldnames:
+        return
+    updated = False
+    for r in rows:
+        if r["session_id"].strip() == session_id:
+            r["status"] = new_status
+            updated = True
+    if updated:
+        with open(PLAN_FILE, mode="w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(rows)
+
+
 def append_session_log(log_row: dict, log_file: Path):
     log_file.parent.mkdir(parents=True, exist_ok=True)
     file_exists = log_file.exists()
@@ -118,6 +165,50 @@ def append_session_log(log_row: dict, log_file: Path):
         if not file_exists:
             writer.writeheader()
         writer.writerow(log_row)
+
+
+def record_unavailable_and_exit(
+    session_id: str,
+    member: str,
+    device_id: str,
+    loc_id: str,
+    loc_info: dict,
+    time_slot: str,
+    planned_ssid: str,
+    detected_ssid: str,
+    gateway_ip: str,
+    crowd_level: str,
+    reason: str,
+    is_test: bool,
+    target_log_file: Path,
+):
+    now_dt = datetime.now()
+    if not is_test:
+        mark_plan_status(session_id, "Unavailable")
+    append_session_log(
+        {
+            "session_id": session_id,
+            "date": now_dt.strftime("%Y-%m-%d"),
+            "start_time": now_dt.strftime("%H:%M:%S"),
+            "end_time": now_dt.strftime("%H:%M:%S"),
+            "assigned_member": member,
+            "device_id": device_id,
+            "location_id": loc_id,
+            "location_name": loc_info["location_name"],
+            "time_slot": time_slot,
+            "planned_ssid": planned_ssid,
+            "detected_ssid": detected_ssid,
+            "gateway_ip": gateway_ip,
+            "crowd_level": crowd_level,
+            "duration_sec": 0,
+            "total_ticks": 0,
+            "gw_timeouts": 0,
+            "ext_timeouts": 0,
+            "note": f"[UNAVAILABLE] {reason}",
+        },
+        log_file=target_log_file,
+    )
+    print(f"\n[DA GHI NHAN UNAVAILABLE] Phien {session_id} da duoc danh dau khong kha dung ({reason}).")
 
 
 def main():
@@ -150,30 +241,10 @@ def main():
         crowd_map = {"1": "Low", "2": "Medium", "3": "High", "low": "Low", "medium": "Medium", "high": "High"}
         crowd_level = crowd_map.get(crowd_input.lower(), "Medium")
 
-    detected_ssid = get_windows_wifi_ssid()
+    detected_ssid, signal_pct = get_windows_wifi_info()
     gateway_ip = args.gateway.strip() or get_windows_default_gateway()
     device_id = socket.gethostname()
-
-    print("\n" + "=" * 55)
-    if args.test:
-        print("[CHE DO CHAY THU - TEST MODE] Du lieu luu tai data/test/")
-    print(f"PHIEN DO      : {session_id} ({member})")
-    print(f"DIA DIEM      : {loc_id} - {loc_info['location_name']} ({loc_info['sub_location']})")
-    print(f"KHUNG GIO     : {time_slot} | Mat do: {crowd_level}")
-    print(f"WIFI KE HOACH : {planned_ssid} | WIFI THUC TE: {detected_ssid}")
-    print(f"GATEWAY IP    : {gateway_ip or 'KHONG TIM THAY'} | EXTERNAL: {EXTERNAL_TARGET}")
-    print(f"THOI LUONG    : {args.duration} giay (~{args.duration / 60:.1f} phut)")
-    print("=" * 55)
-
-    if detected_ssid != planned_ssid:
-        print(f"[CANH BAO] Wi-Fi dang ket noi ('{detected_ssid}') khac voi ke hoach ('{planned_ssid}')!")
-        confirm = input("Ban co chac chan muon tiep tuc do? (y/n): ").strip().lower()
-        if confirm != "y":
-            print("Da huy phien do. Vui long doi dung mang Wi-Fi roi chay lai.")
-            return
-
-    if not gateway_ip:
-        print("[CANH BAO] Khong tu dong tim thay Default Gateway. Chi do duoc External.")
+    sig_text = f"{signal_pct}%" if signal_pct is not None else "N/A"
 
     ts_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
     if args.test:
@@ -185,6 +256,74 @@ def main():
         member_dir.mkdir(parents=True, exist_ok=True)
         output_file = member_dir / f"{session_id}_{ts_tag}.csv"
         target_log_file = SESSION_LOG_FILE
+
+    print("\n" + "=" * 60)
+    if args.test:
+        print("[CHE DO CHAY THU - TEST MODE] Du lieu luu tai data/test/")
+    print(f"PHIEN DO      : {session_id} ({member})")
+    print(f"DIA DIEM      : {loc_id} - {loc_info['location_name']} ({loc_info['sub_location']})")
+    print(f"KHUNG GIO     : {time_slot} | Mat do: {crowd_level}")
+    print(f"WIFI KE HOACH : {planned_ssid} | WIFI THUC TE: {detected_ssid} (Signal: {sig_text})")
+    print(f"GATEWAY IP    : {gateway_ip or 'KHONG TIM THAY'} | EXTERNAL: {EXTERNAL_TARGET}")
+    print(f"THOI LUONG    : {args.duration} giay (~{args.duration / 60:.1f} phut)")
+    print("=" * 60)
+
+    # Kiểm tra Trường hợp 1: Mất kết nối hoàn toàn hoặc sai tên mạng
+    if detected_ssid == "UNKNOWN" or detected_ssid != planned_ssid:
+        if detected_ssid == "UNKNOWN":
+            print("\n[CANH BAO] Laptop hien KHONG ket noi vao bat ky mang Wi-Fi nao!")
+        else:
+            print(f"\n[CANH BAO] Wi-Fi dang ket noi ('{detected_ssid}') khac ke hoach ('{planned_ssid}')!")
+        print("Chon cach xu ly:")
+        print(f"  [1] Danh dau phien {session_id} la 'Unavailable' (khong bat duoc mang {planned_ssid} tai day)")
+        print("  [2] Huy de ket noi lai Wi-Fi / doi vi tri khac (Mac dinh)")
+        print("  [3] Van tiep tuc do (chi dung khi chay thu)")
+        choice = input("Nhap lua chon [1/2/3]: ").strip()
+
+        if choice == "1":
+            reason = f"Khong ket noi duoc {planned_ssid} (thuc te: {detected_ssid})"
+            if args.note:
+                reason += f" - {args.note}"
+            record_unavailable_and_exit(
+                session_id, member, device_id, loc_id, loc_info, time_slot,
+                planned_ssid, detected_ssid, gateway_ip, crowd_level,
+                reason, args.test, target_log_file
+            )
+            return
+        elif choice != "3":
+            print("Da huy phien do. Vui long kiem tra lai Wi-Fi roi chay lai.")
+            return
+
+    # Kiểm tra Trường hợp 2: Đã bắt được tên Wi-Fi nhưng tín hiệu quá yếu hoặc không ra được Internet
+    if signal_pct is not None and signal_pct < 40:
+        print(f"\n[LUU Y SONG YEU] Cuong do tin hieu chi dat {signal_pct}%. Neu co the, hay dich chuyen 5-10m gan AP hon.")
+
+    print("Dang kiem tra ket noi Internet truoc khi do (3 goi ping thu)...")
+    reachable_count = preflight_internet_check(EXTERNAL_TARGET, attempts=3)
+    if reachable_count == 0:
+        print(f"\n[CANH BAO MAT INTERNET] Da vao song '{detected_ssid}' nhung 3/3 goi ping thu ra 1.1.1.1 deu that bai!")
+        print("(Co the chua dang nhap tai khoan UIT hoac dang o vung chet mang)")
+        print("Chon cach xu ly:")
+        print(f"  [1] Danh dau phien {session_id} la 'Unavailable' (vung chet mang / khong ra duoc Internet)")
+        print("  [2] Huy de kiem tra dang nhap hoac di chuyen 5-10m (Mac dinh)")
+        print("  [3] Van bat dau ghi du lieu 15 phut")
+        choice = input("Nhap lua chon [1/2/3]: ").strip()
+
+        if choice == "1":
+            reason = f"Ket noi {detected_ssid} nhung 0/3 ping thu ra Internet (Signal: {sig_text})"
+            if args.note:
+                reason += f" - {args.note}"
+            record_unavailable_and_exit(
+                session_id, member, device_id, loc_id, loc_info, time_slot,
+                planned_ssid, detected_ssid, gateway_ip, crowd_level,
+                reason, args.test, target_log_file
+            )
+            return
+        elif choice != "3":
+            print("Da huy phien do.")
+            return
+    else:
+        print(f"Kiem tra ket noi thanh cong ({reachable_count}/3 goi phan hoi).")
 
     fieldnames = [
         "timestamp", "session_id", "date", "time_slot", "assigned_member",
@@ -265,33 +404,39 @@ def main():
                 time.sleep(sleep_sec)
 
     end_dt = datetime.now()
-    append_session_log({
-        "session_id": session_id,
-        "date": start_dt.strftime("%Y-%m-%d"),
-        "start_time": start_dt.strftime("%H:%M:%S"),
-        "end_time": end_dt.strftime("%H:%M:%S"),
-        "assigned_member": member,
-        "device_id": device_id,
-        "location_id": loc_id,
-        "location_name": loc_info["location_name"],
-        "time_slot": time_slot,
-        "planned_ssid": planned_ssid,
-        "detected_ssid": detected_ssid,
-        "gateway_ip": gateway_ip,
-        "crowd_level": crowd_level,
-        "duration_sec": args.duration,
-        "total_ticks": args.duration,
-        "gw_timeouts": gw_timeouts,
-        "ext_timeouts": ext_timeouts,
-        "note": args.note,
-    }, log_file=target_log_file)
+    if not args.test:
+        mark_plan_status(session_id, "Completed")
 
-    print("\n" + "=" * 55)
+    append_session_log(
+        {
+            "session_id": session_id,
+            "date": start_dt.strftime("%Y-%m-%d"),
+            "start_time": start_dt.strftime("%H:%M:%S"),
+            "end_time": end_dt.strftime("%H:%M:%S"),
+            "assigned_member": member,
+            "device_id": device_id,
+            "location_id": loc_id,
+            "location_name": loc_info["location_name"],
+            "time_slot": time_slot,
+            "planned_ssid": planned_ssid,
+            "detected_ssid": detected_ssid,
+            "gateway_ip": gateway_ip,
+            "crowd_level": crowd_level,
+            "duration_sec": args.duration,
+            "total_ticks": args.duration,
+            "gw_timeouts": gw_timeouts,
+            "ext_timeouts": ext_timeouts,
+            "note": args.note,
+        },
+        log_file=target_log_file,
+    )
+
+    print("\n" + "=" * 60)
     print(f"HOAN THANH PHIEN {session_id}!")
     print(f"File luu tai      : {output_file.relative_to(BASE_DIR)}")
     print(f"Tong mau ghi nhan : {args.duration * 2} dong ({args.duration} giay x 2 dich)")
     print(f"Timeout Gateway   : {gw_timeouts} | Timeout Internet: {ext_timeouts}")
-    print("=" * 55)
+    print("=" * 60)
 
 
 if __name__ == "__main__":
