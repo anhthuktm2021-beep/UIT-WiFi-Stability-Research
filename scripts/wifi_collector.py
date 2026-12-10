@@ -17,7 +17,7 @@ METADATA_DIR = BASE_DIR / "data" / "metadata"
 SESSION_LOG_FILE = METADATA_DIR / "session_log.csv"
 
 EXTERNAL_TARGET = "1.1.1.1"
-DEFAULT_DURATION_SEC = 900  # 15 phút
+DEFAULT_DURATION_SEC = 300  # 5 phút
 PING_TIMEOUT_MS = 850       # < 1000ms để đảm bảo chu kỳ 1 giây không bị chồng lấn
 
 
@@ -101,7 +101,7 @@ def ping_once(host: str, timeout_ms: int = PING_TIMEOUT_MS) -> tuple[float | Non
 
 
 def preflight_internet_check(host: str = EXTERNAL_TARGET, attempts: int = 3) -> int:
-    """Bắn thử 3 gói ping trước khi đo chính thức để tránh đo 15 phút tại vùng chết sóng."""
+    """Bắn thử 3 gói ping trước khi đo chính thức để tránh đo tại vùng chết sóng."""
     success = 0
     for _ in range(attempts):
         _, loss = ping_once(host, timeout_ms=1000)
@@ -213,9 +213,9 @@ def record_unavailable_and_exit(
 
 def main():
     parser = argparse.ArgumentParser(description="UIT Wi-Fi Stability Collector")
-    parser.add_argument("--session", type=str, help="Ma phien do trong collection_plan.csv (vd: L01_UIT_MOR)")
+    parser.add_argument("--session", type=str, help="Ma phien do trong collection_plan.csv (vd: L01_PUB_MOR)")
     parser.add_argument("--crowd", type=str, choices=["Low", "Medium", "High"], help="Mat do nguoi: Low/Medium/High")
-    parser.add_argument("--duration", type=int, default=DEFAULT_DURATION_SEC, help="Thoi luong do (giay), mac dinh 900")
+    parser.add_argument("--duration", type=int, default=DEFAULT_DURATION_SEC, help="Thoi luong do (giay), mac dinh 300")
     parser.add_argument("--gateway", type=str, default="", help="Nhap thu cong IP Gateway neu can")
     parser.add_argument("--note", type=str, default="", help="Ghi chu them (vd: ngoi gan AP)")
     parser.add_argument("--test", action="store_true", help="Che do chay thu: luu vao data/test/ de de xoa")
@@ -224,7 +224,7 @@ def main():
     locations = load_csv_dict(LOCATIONS_FILE, "location_id")
     plans = load_csv_dict(PLAN_FILE, "session_id")
 
-    session_id = args.session or input("Nhap ma phien do (vd: L01_UIT_MOR): ").strip().upper()
+    session_id = args.session or input("Nhap ma phien do (vd: L01_PUB_MOR): ").strip().upper()
     if session_id not in plans:
         raise ValueError(f"Khong tim thay ma phien '{session_id}' trong config/collection_plan.csv")
 
@@ -268,7 +268,6 @@ def main():
     print(f"THOI LUONG    : {args.duration} giay (~{args.duration / 60:.1f} phut)")
     print("=" * 60)
 
-    # Kiểm tra Trường hợp 1: Mất kết nối hoàn toàn hoặc sai tên mạng
     if detected_ssid == "UNKNOWN" or detected_ssid != planned_ssid:
         if detected_ssid == "UNKNOWN":
             print("\n[CANH BAO] Laptop hien KHONG ket noi vao bat ky mang Wi-Fi nao!")
@@ -294,7 +293,6 @@ def main():
             print("Da huy phien do. Vui long kiem tra lai Wi-Fi roi chay lai.")
             return
 
-    # Kiểm tra Trường hợp 2: Đã bắt được tên Wi-Fi nhưng tín hiệu quá yếu hoặc không ra được Internet
     if signal_pct is not None and signal_pct < 40:
         print(f"\n[LUU Y SONG YEU] Cuong do tin hieu chi dat {signal_pct}%. Neu co the, hay dich chuyen 5-10m gan AP hon.")
 
@@ -302,11 +300,10 @@ def main():
     reachable_count = preflight_internet_check(EXTERNAL_TARGET, attempts=3)
     if reachable_count == 0:
         print(f"\n[CANH BAO MAT INTERNET] Da vao song '{detected_ssid}' nhung 3/3 goi ping thu ra 1.1.1.1 deu that bai!")
-        print("(Co the chua dang nhap tai khoan UIT hoac dang o vung chet mang)")
         print("Chon cach xu ly:")
         print(f"  [1] Danh dau phien {session_id} la 'Unavailable' (vung chet mang / khong ra duoc Internet)")
-        print("  [2] Huy de kiem tra dang nhap hoac di chuyen 5-10m (Mac dinh)")
-        print("  [3] Van bat dau ghi du lieu 15 phut")
+        print("  [2] Huy de di chuyen 5-10m gan cuc phat Wi-Fi (Mac dinh)")
+        print("  [3] Van bat dau ghi du lieu")
         choice = input("Nhap lua chon [1/2/3]: ").strip()
 
         if choice == "1":

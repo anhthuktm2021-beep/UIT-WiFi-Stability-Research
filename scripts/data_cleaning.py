@@ -37,7 +37,10 @@ def normalize_status(latency_str: str, packet_loss_str: str) -> tuple[float | No
     return rtt, 0, status
 
 
-def extract_session_events_and_windows(session_rows: list[dict], both_available: int) -> tuple[list[dict], list[dict]]:
+def extract_session_events_and_windows(session_rows: list[dict], both_slots_avail: int) -> tuple[list[dict], list[dict]]:
+    """
+    Mỗi phiên dài 5 phút (300 giây) tương ứng với 1 cửa sổ quan sát 5 phút cho Quá trình Poisson.
+    """
     meta = session_rows[0]
     events = []
     in_disconnect = False
@@ -56,7 +59,7 @@ def extract_session_events_and_windows(session_rows: list[dict], both_available:
         elif not is_disc and in_disconnect:
             end_seq = seq - 1
             duration_sec = end_seq - start_seq + 1
-            window_idx = min(3, (start_seq - 1) // 300 + 1)
+            window_idx = (start_seq - 1) // 300 + 1
             inter_sec = (start_seq - prev_event_end_seq) if prev_event_end_seq is not None else ""
             events.append({
                 "session_id": meta["session_id"],
@@ -69,7 +72,7 @@ def extract_session_events_and_windows(session_rows: list[dict], both_available:
                 "environment": meta["environment"],
                 "crowd_level": meta["crowd_level"],
                 "ssid": meta["ssid"],
-                "both_ssids_available": both_available,
+                "both_slots_available": both_slots_avail,
                 "window_index": window_idx,
                 "start_seq": start_seq,
                 "end_seq": end_seq,
@@ -83,7 +86,7 @@ def extract_session_events_and_windows(session_rows: list[dict], both_available:
     if in_disconnect:
         end_seq = int(session_rows[-1]["sequence"])
         duration_sec = end_seq - start_seq + 1
-        window_idx = min(3, (start_seq - 1) // 300 + 1)
+        window_idx = (start_seq - 1) // 300 + 1
         inter_sec = (start_seq - prev_event_end_seq) if prev_event_end_seq is not None else ""
         events.append({
             "session_id": meta["session_id"],
@@ -96,7 +99,7 @@ def extract_session_events_and_windows(session_rows: list[dict], both_available:
             "environment": meta["environment"],
             "crowd_level": meta["crowd_level"],
             "ssid": meta["ssid"],
-            "both_ssids_available": both_available,
+            "both_slots_available": both_slots_avail,
             "window_index": window_idx,
             "start_seq": start_seq,
             "end_seq": end_seq,
@@ -105,8 +108,11 @@ def extract_session_events_and_windows(session_rows: list[dict], both_available:
             "inter_event_sec": inter_sec,
         })
 
+    max_seq = max(int(r["sequence"]) for r in session_rows)
+    num_windows = max(1, (max_seq - 1) // 300 + 1)
+
     windows = []
-    for w_idx in (1, 2, 3):
+    for w_idx in range(1, num_windows + 1):
         w_start = (w_idx - 1) * 300 + 1
         w_end = w_idx * 300
         w_rows = [r for r in session_rows if w_start <= int(r["sequence"]) <= w_end]
@@ -128,7 +134,7 @@ def extract_session_events_and_windows(session_rows: list[dict], both_available:
             "environment": meta["environment"],
             "crowd_level": meta["crowd_level"],
             "ssid": meta["ssid"],
-            "both_ssids_available": both_available,
+            "both_slots_available": both_slots_avail,
             "window_index": w_idx,
             "window_start_seq": w_start,
             "window_end_seq": w_end,
@@ -166,12 +172,12 @@ def main():
         else:
             valid_by_session[sid] = path
 
-    # Xác định các cặp (location_id, time_slot) thu thập thành công cả 2 mạng UIT và UIT Public
-    ssids_by_loc_slot = defaultdict(set)
+    # Xác định các vị trí thu thập đủ cả 2 khung giờ Morning và Afternoon
+    slots_by_loc = defaultdict(set)
     for sid in valid_by_session.keys():
         if sid in plans:
-            ssids_by_loc_slot[(plans[sid]["location_id"], plans[sid]["time_slot"])].add(plans[sid]["ssid"])
-    paired_loc_slots = {k for k, v in ssids_by_loc_slot.items() if "UIT" in v and "UIT Public" in v}
+            slots_by_loc[plans[sid]["location_id"]].add(plans[sid]["time_slot"])
+    paired_locs = {loc for loc, slots in slots_by_loc.items() if "Morning" in slots and "Afternoon" in slots}
 
     all_clean_rows = []
     markov_internet_rows = []
@@ -185,7 +191,7 @@ def main():
 
         loc_id = raw_rows[0]["location_id"].strip()
         t_slot = raw_rows[0]["time_slot"].strip()
-        both_avail = 1 if (loc_id, t_slot) in paired_loc_slots else 0
+        both_slots = 1 if loc_id in paired_locs else 0
 
         dedup = {}
         for r in raw_rows:
@@ -205,7 +211,7 @@ def main():
                 "environment": r["environment"].strip(),
                 "crowd_level": r["crowd_level"].strip(),
                 "ssid": r["planned_ssid"].strip(),
-                "both_ssids_available": both_avail,
+                "both_slots_available": both_slots,
                 "target": target,
                 "target_ip": r["target_ip"].strip(),
                 "sequence": seq,
@@ -229,11 +235,10 @@ def main():
                 "is_state_change": (1 if prev_status and prev_status != r["status"] else 0) if prev_status else "",
             })
 
-        events, windows = extract_session_events_and_windows(internet_only, both_avail)
+        events, windows = extract_session_events_and_windows(internet_only, both_slots)
         all_events.extend(events)
         all_windows.extend(windows)
 
-    # Tạo bảng tổng hợp độ phủ sóng (Availability Summary) cho toàn bộ 90 phiên
     availability_rows = []
     for sid, p in sorted(plans.items()):
         loc_id = p["location_id"]

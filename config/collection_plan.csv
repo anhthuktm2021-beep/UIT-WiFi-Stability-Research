@@ -1,91 +1,31 @@
 session_id,location_id,ssid,time_slot,assigned_member,status
-L01_UIT_MOR,L01,UIT,Morning,TV1,Pending
-L01_UIT_NOON,L01,UIT,Noon,TV1,Pending
-L01_UIT_AFT,L01,UIT,Afternoon,TV1,Pending
 L01_PUB_MOR,L01,UIT Public,Morning,TV1,Pending
-L01_PUB_NOON,L01,UIT Public,Noon,TV1,Pending
 L01_PUB_AFT,L01,UIT Public,Afternoon,TV1,Pending
-L02_UIT_MOR,L02,UIT,Morning,TV1,Pending
-L02_UIT_NOON,L02,UIT,Noon,TV1,Pending
-L02_UIT_AFT,L02,UIT,Afternoon,TV1,Pending
 L02_PUB_MOR,L02,UIT Public,Morning,TV1,Pending
-L02_PUB_NOON,L02,UIT Public,Noon,TV1,Pending
 L02_PUB_AFT,L02,UIT Public,Afternoon,TV1,Pending
-L03_UIT_MOR,L03,UIT,Morning,TV1,Pending
-L03_UIT_NOON,L03,UIT,Noon,TV1,Pending
-L03_UIT_AFT,L03,UIT,Afternoon,TV1,Pending
 L03_PUB_MOR,L03,UIT Public,Morning,TV1,Pending
-L03_PUB_NOON,L03,UIT Public,Noon,TV1,Pending
 L03_PUB_AFT,L03,UIT Public,Afternoon,TV1,Pending
-L04_UIT_MOR,L04,UIT,Morning,TV1,Pending
-L04_UIT_NOON,L04,UIT,Noon,TV1,Pending
-L04_UIT_AFT,L04,UIT,Afternoon,TV1,Pending
 L04_PUB_MOR,L04,UIT Public,Morning,TV1,Pending
-L04_PUB_NOON,L04,UIT Public,Noon,TV1,Pending
 L04_PUB_AFT,L04,UIT Public,Afternoon,TV1,Pending
-L05_UIT_MOR,L05,UIT,Morning,TV1,Pending
-L05_UIT_NOON,L05,UIT,Noon,TV1,Pending
-L05_UIT_AFT,L05,UIT,Afternoon,TV1,Pending
 L05_PUB_MOR,L05,UIT Public,Morning,TV1,Pending
-L05_PUB_NOON,L05,UIT Public,Noon,TV1,Pending
 L05_PUB_AFT,L05,UIT Public,Afternoon,TV1,Pending
-L06_UIT_MOR,L06,UIT,Morning,TV2,Pending
-L06_UIT_NOON,L06,UIT,Noon,TV2,Pending
-L06_UIT_AFT,L06,UIT,Afternoon,TV2,Pending
 L06_PUB_MOR,L06,UIT Public,Morning,TV2,Pending
-L06_PUB_NOON,L06,UIT Public,Noon,TV2,Pending
 L06_PUB_AFT,L06,UIT Public,Afternoon,TV2,Pending
-L07_UIT_MOR,L07,UIT,Morning,TV2,Pending
-L07_UIT_NOON,L07,UIT,Noon,TV2,Pending
-L07_UIT_AFT,L07,UIT,Afternoon,TV2,Pending
 L07_PUB_MOR,L07,UIT Public,Morning,TV2,Pending
-L07_PUB_NOON,L07,UIT Public,Noon,TV2,Pending
 L07_PUB_AFT,L07,UIT Public,Afternoon,TV2,Pending
-L08_UIT_MOR,L08,UIT,Morning,TV2,Pending
-L08_UIT_NOON,L08,UIT,Noon,TV2,Pending
-L08_UIT_AFT,L08,UIT,Afternoon,TV2,Pending
 L08_PUB_MOR,L08,UIT Public,Morning,TV2,Pending
-L08_PUB_NOON,L08,UIT Public,Noon,TV2,Pending
 L08_PUB_AFT,L08,UIT Public,Afternoon,TV2,Pending
-L09_UIT_MOR,L09,UIT,Morning,TV2,Pending
-L09_UIT_NOON,L09,UIT,Noon,TV2,Pending
-L09_UIT_AFT,L09,UIT,Afternoon,TV2,Pending
 L09_PUB_MOR,L09,UIT Public,Morning,TV2,Pending
-L09_PUB_NOON,L09,UIT Public,Noon,TV2,Pending
 L09_PUB_AFT,L09,UIT Public,Afternoon,TV2,Pending
-L10_UIT_MOR,L10,UIT,Morning,TV2,Pending
-L10_UIT_NOON,L10,UIT,Noon,TV2,Pending
-L10_UIT_AFT,L10,UIT,Afternoon,TV2,Pending
 L10_PUB_MOR,L10,UIT Public,Morning,TV2,Pending
-L10_PUB_NOON,L10,UIT Public,Noon,TV2,Pending
 L10_PUB_AFT,L10,UIT Public,Afternoon,TV2,Pending
-L11_UIT_MOR,L11,UIT,Morning,TV3,Pending
-L11_UIT_NOON,L11,UIT,Noon,TV3,Pending
-L11_UIT_AFT,L11,UIT,Afternoon,TV3,Pending
 L11_PUB_MOR,L11,UIT Public,Morning,TV3,Pending
-L11_PUB_NOON,L11,UIT Public,Noon,TV3,Pending
 L11_PUB_AFT,L11,UIT Public,Afternoon,TV3,Pending
-L12_UIT_MOR,L12,UIT,Morning,TV3,Pending
-L12_UIT_NOON,L12,UIT,Noon,TV3,Pending
-L12_UIT_AFT,L12,UIT,Afternoon,TV3,Pending
 L12_PUB_MOR,L12,UIT Public,Morning,TV3,Pending
-L12_PUB_NOON,L12,UIT Public,Noon,TV3,Pending
 L12_PUB_AFT,L12,UIT Public,Afternoon,TV3,Pending
-L13_UIT_MOR,L13,UIT,Morning,TV3,Pending
-L13_UIT_NOON,L13,UIT,Noon,TV3,Pending
-L13_UIT_AFT,L13,UIT,Afternoon,TV3,Pending
 L13_PUB_MOR,L13,UIT Public,Morning,TV3,Pending
-L13_PUB_NOON,L13,UIT Public,Noon,TV3,Pending
 L13_PUB_AFT,L13,UIT Public,Afternoon,TV3,Pending
-L14_UIT_MOR,L14,UIT,Morning,TV3,Pending
-L14_UIT_NOON,L14,UIT,Noon,TV3,Pending
-L14_UIT_AFT,L14,UIT,Afternoon,TV3,Pending
 L14_PUB_MOR,L14,UIT Public,Morning,TV3,Pending
-L14_PUB_NOON,L14,UIT Public,Noon,TV3,Pending
 L14_PUB_AFT,L14,UIT Public,Afternoon,TV3,Pending
-L15_UIT_MOR,L15,UIT,Morning,TV3,Pending
-L15_UIT_NOON,L15,UIT,Noon,TV3,Pending
-L15_UIT_AFT,L15,UIT,Afternoon,TV3,Pending
 L15_PUB_MOR,L15,UIT Public,Morning,TV3,Pending
-L15_PUB_NOON,L15,UIT Public,Noon,TV3,Pending
 L15_PUB_AFT,L15,UIT Public,Afternoon,TV3,Pending

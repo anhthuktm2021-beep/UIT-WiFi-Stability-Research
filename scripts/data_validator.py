@@ -16,8 +16,8 @@ EXPECTED_COLUMNS = [
     "target_ip", "sequence", "latency_ms", "packet_loss", "status"
 ]
 
-EXPECTED_TICKS = 900
-MIN_ACCEPTABLE_TICKS = 885
+EXPECTED_TICKS = 300         # 5 phút = 300 giây
+MIN_ACCEPTABLE_TICKS = 290   # Cho phép hụt tối đa 10 giây
 MEMBER_NAMES = {
     "TV1": "Thu (TV1)",
     "TV2": "Vy (TV2)",
@@ -246,7 +246,7 @@ def main():
         )
 
     print("-" * 70)
-    for ssid_name in ["UIT", "UIT Public"]:
+    for ssid_name in sorted({p["ssid"] for p in plans.values()}):
         s_total = sum(1 for p in plans.values() if p["ssid"] == ssid_name)
         s_unavail = sum(1 for sid, p in plans.items() if p["ssid"] == ssid_name and sid in unavailable_sids)
         avail_rate = ((s_total - s_unavail) / s_total * 100) if s_total else 0.0
