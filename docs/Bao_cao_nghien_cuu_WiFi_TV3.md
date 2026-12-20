@@ -143,7 +143,7 @@ Ma trận dưới đây được tổng hợp từ **8.969 chuyển tiếp hợp
 | **Weak** | 0,2431 | 0,3028 | 0,2068 | 0,2473 |
 | **Disconnected** | 0,1333 | 0,2031 | 0,0665 | 0,5971 |
 
-![Hình minh họa: Ma trận chuyển trạng thái Markov](./assets/hinh-01-ma-tran-chuyen-trang-thai-markov.png)  
+![Hình minh họa: Ma trận chuyển trạng thái Markov](../results/tv3_figures/hinh-01-ma-tran-chuyen-trang-thai-markov.png)  
 *Hình 1. Ma trận xác suất chuyển trạng thái Markov tổng thể.*
 
 ### 4.2. Xác suất duy trì trạng thái `Good`
@@ -158,7 +158,7 @@ Khi trạng thái hiện tại là `Good`, xác suất giây tiếp theo vẫn �
 | **Weak** | 16,67% | **10,40%** |
 | **Disconnected** | 36,67% | **36,26%** |
 
-![Hình minh họa: Phân phối dừng Markov](./assets/hinh-02-phan-phoi-dung-markov.png)  
+![Hình minh họa: Phân phối dừng Markov](../results/tv3_figures/hinh-02-phan-phoi-dung-markov.png)  
 *Hình 2. Phân phối dừng ước lượng của chuỗi Markov tổng thể.*
 
 Tổng tỷ trọng dài hạn của ba trạng thái không mất kết nối là **63,74%**.
@@ -274,7 +274,7 @@ Vì xác suất dự báo cực nhỏ, bảng dưới trình bày $\log_{10}(P)$
 | 14 | `L14` | Tòa B Tầng 2 (Hành lang) | -332,701 | Rớt thực tế 65,5% |
 | 15 | `L08` | Thư viện A | -659,338 | Rớt thực tế 69,7% |
 
-![Hình minh họa: Xác suất không Disconnected 30 phút](./assets/hinh-03-xac-suat-khong-disconnected-30-phut.png)  
+![Hình minh họa: Xác suất không Disconnected 30 phút](../results/tv3_figures/hinh-03-xac-suat-khong-disconnected-30-phut.png)  
 *Hình 3. $\log_{10}$ xác suất không vào `Disconnected` trong 30 phút ($\tau = 20$, bắt đầu từ `Good`).*
 
 > **Lưu ý quan trọng khi đọc thứ hạng `L13` (Hầm xe tòa B):**  
@@ -293,7 +293,7 @@ Trong kịch bản bắt đầu từ `Good`, cả 15 khu vực đều không ghi
 
 Khoảng hậu nghiệm 95% của `L07`, `L09` và `L04` chồng lấn đáng kể. Vì vậy, việc `L07` đứng thứ nhất theo ước lượng điểm không đủ để kết luận `L07` vượt trội có ý nghĩa thống kê so với hai khu vực kế tiếp.
 
-![Hình minh họa: Độ nhạy tau top 4](./assets/hinh-04-do-nhay-tau-top-4.png)  
+![Hình minh họa: Độ nhạy tau top 4](../results/tv3_figures/hinh-04-do-nhay-tau-top-4.png)  
 *Hình 4. Độ nhạy $\log_{10}$ xác suất của top 4 theo $\tau = 5, 20$ và $50$.*
 
 | Tham số $\tau$ | Thứ tự top 4 theo xác suất ước lượng |
