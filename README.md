@@ -55,7 +55,7 @@ UIT-WiFi-Stability-Research/
 3. Di chuyển đến ổ đĩa muốn lưu dự án (ví dụ ổ `D:`) và chạy lệnh sao chép repository về máy:
    ```bash
    cd /d D:\
-   git clone [https://github.com/anhthuktm2021-beep/UIT-WiFi-Stability-Research.git](https://github.com/anhthuktm2021-beep/UIT-WiFi-Stability-Research.git)
+   git clone https://github.com/anhthuktm2021-beep/UIT-WiFi-Stability-Research.git
    ```
 4. Di chuyển vào bên trong thư mục dự án vừa tải về:
    ```bash
