@@ -216,3 +216,17 @@ Tuyệt đối **không chạy đo 5 phút khi laptop chưa kết nối được
 
 ### 7.4. Lưu ý kỹ thuật quan trọng (Dành cho Vy và Châu)
 * **Bắt buộc lọc `target == "Internet"` (`1.1.1.1`) khi chạy mô hình:** Qua kiểm thử thực tế tại UIT, địa chỉ `Gateway` nội bộ (`10.45.0.1`) có cơ chế giới hạn tốc độ phản hồi ICMP nên thường xuyên báo Timeout ngay cả khi mạng vẫn truy cập Internet bình thường. Do đó, chuỗi `Internet` (`1.1.1.1`) phản ánh chính xác trải nghiệm kết nối thực tế và được dùng làm biến đầu vào chính cho cả Xích Markov lẫn Quá trình Poisson.
+
+## 8. Cài đặt và chạy lại phân tích
+
+### 8.1. Cài thư viện
+pip install -r requirements.txt
+
+### 8.2. Chạy thống kê mô tả và biểu đồ (TV1)
+python analysis/descriptive_statistics.py
+python analysis/visualization.py
+# Kết quả xuất ra: results/tv1_descriptive/ (8 CSV + 5 PNG)
+
+### 8.3. Chạy mô hình Markov, Poisson/NB2 và mô phỏng 30 phút (TV3)
+# Các script từ tv3_step18 đến tv3_step23 nằm trong analysis/tv3_poisson/
+# Chi tiết xem tại analysis/tv3_poisson/README.md và docs/Bao_cao_nghien_cuu_WiFi_TV3.md
