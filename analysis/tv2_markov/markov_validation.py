@@ -4,9 +4,10 @@ import numpy as np
 from pathlib import Path
 
 # 1. Duong dan project
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parents[2]
+RESULTS_DIR = BASE_DIR / "results" / "tv2_kq"
 
-FILE = BASE_DIR / "results" / "markov_transition_probabilities.csv"
+FILE = RESULTS_DIR / "markov_transition_probabilities.csv"
 
 STATES = ["Good", "Fair", "Weak", "Disconnected"]
 
@@ -45,7 +46,7 @@ for (group_type, group_id), group in df.groupby(
     if np.isfinite(matrix).all() and row_ok:
 
         # Doc phan phoi dung tu ket qua goc
-        pi_file = BASE_DIR / "results" / "markov_stationary_distribution.csv"
+        pi_file = RESULTS_DIR / "markov_stationary_distribution.csv"
 
         pi_df = pd.read_csv(pi_file)
 
@@ -88,9 +89,7 @@ for (group_type, group_id), group in df.groupby(
 # 4. Xuat bao cao
 output = pd.DataFrame(results)
 
-output_path = (
-    BASE_DIR / "results" / "markov_validation_report.csv"
-)
+output_path = RESULTS_DIR / "markov_validation_report.csv"
 
 output.to_csv(output_path, index=False, encoding="utf-8-sig")
 

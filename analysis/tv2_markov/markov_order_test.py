@@ -306,7 +306,7 @@ def main():
     )
     parser.add_argument(
         "--output-dir",
-        default="results/markov_order_test",
+        default="results/tv2_kq/markov_order_test",
         help="Thu muc luu ket qua",
     )
     parser.add_argument(
@@ -333,7 +333,7 @@ def main():
         raise ValueError("Nen dung it nhat 99 bootstrap; khuyen nghi 999 hoac 1999.")
 
     script_path = Path(__file__).resolve()
-    project_root = script_path.parent.parent if script_path.parent.name == "analysis" else Path.cwd()
+    project_root = script_path.parents[2]
 
     input_path = Path(args.input)
     if not input_path.is_absolute():

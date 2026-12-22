@@ -35,7 +35,7 @@ import matplotlib.pyplot as plt
 # 1. CONFIGURATION
 # ============================================================
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 INPUT_FILE = ROOT / "data" / "processed" / "wifi_markov_internet.csv"
 OUTPUT_DIR = ROOT / "results" / "tv3_step22_monte_carlo_30min_v3"
 

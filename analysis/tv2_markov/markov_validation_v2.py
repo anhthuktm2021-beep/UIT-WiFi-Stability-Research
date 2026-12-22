@@ -1,7 +1,7 @@
 """Validate Markov transition matrices and stationary distributions.
 
 Run from the project root:
-    python analysis\\markov_validation_v2.py
+    python analysis/tv2_markov/markov_validation_v2.py
 
 The probability CSV is written to 8 decimal places, so a 1e-7 tolerance
 is used to avoid false CHECK results caused only by decimal rounding.

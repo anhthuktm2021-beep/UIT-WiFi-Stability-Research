@@ -12,7 +12,7 @@ from scipy import stats
 # UIT WIFI STABILITY RESEARCH - TV3
 # ============================================================
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 EVENT_FILE = ROOT / "data" / "processed" / "wifi_disconnect_events.csv"
 MARKOV_FILE = ROOT / "data" / "processed" / "wifi_markov_internet.csv"

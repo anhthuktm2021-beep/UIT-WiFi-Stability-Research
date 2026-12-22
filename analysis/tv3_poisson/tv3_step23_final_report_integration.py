@@ -23,7 +23,7 @@ import matplotlib.pyplot as plt
 # ---------------------------------------------------------------------
 # 1. PATHS AND CONFIGURATION
 # ---------------------------------------------------------------------
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "processed"
 RESULTS = ROOT / "results"
 

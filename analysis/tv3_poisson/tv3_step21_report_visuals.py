@@ -29,7 +29,7 @@ warnings.filterwarnings("ignore")
 # 0. CONFIGURATION
 # ============================================================
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "results"
 DATA = ROOT / "data" / "processed"
 

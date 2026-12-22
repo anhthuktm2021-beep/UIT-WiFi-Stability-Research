@@ -1,16 +1,16 @@
 """Audit cleaned Wi-Fi measurements before further Markov analysis.
 
 Run from the project root:
-    python analysis/audit_incomplete_groups.py
+    python analysis/tv2_markov/audit_incomplete_groups.py
 
 Expected input:
     data/processed/wifi_clean_all.csv
 
 Outputs:
-    results/audit_session_target.csv
-    results/audit_internet_gateway_comparison.csv
-    results/audit_internet_state_counts.csv
-    results/audit_classification_mismatches.csv
+    results/tv2_kq/audit_session_target.csv
+    results/tv2_kq/audit_internet_gateway_comparison.csv
+    results/tv2_kq/audit_internet_state_counts.csv
+    results/tv2_kq/audit_classification_mismatches.csv
 """
 from __future__ import annotations
 
@@ -19,9 +19,9 @@ from pathlib import Path
 
 import pandas as pd
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parents[2]
 INPUT_FILE = BASE_DIR / "data" / "processed" / "wifi_clean_all.csv"
-OUTPUT_DIR = BASE_DIR / "results"
+OUTPUT_DIR = BASE_DIR / "results" / "tv2_kq"
 STATES = ["Good", "Fair", "Weak", "Disconnected"]
 EXPECTED_TARGETS = {"Gateway", "Internet"}
 

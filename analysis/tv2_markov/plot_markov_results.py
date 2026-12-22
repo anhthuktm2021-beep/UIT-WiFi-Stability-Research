@@ -1,11 +1,11 @@
 """Create three visualizations for the UIT Wi-Fi Markov analysis.
 
 Expected input files (relative to the project root):
-    results/markov_transition_probabilities.csv
-    results/markov_summary.csv
+    results/tv2_kq/markov_transition_probabilities.csv
+    results/tv2_kq/markov_summary.csv
 
 Run from the project root:
-    python analysis/plot_markov_results.py
+    python analysis/tv2_markov/plot_markov_results.py
 
 Dependencies:
     python -m pip install pandas matplotlib numpy

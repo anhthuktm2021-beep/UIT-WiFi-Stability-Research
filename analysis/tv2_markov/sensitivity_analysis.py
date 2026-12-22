@@ -28,7 +28,7 @@ REQUIRED_COLUMNS = {"session_id", "location_id", "time_slot", "sequence", "statu
 
 def project_root() -> Path:
     path = Path(__file__).resolve()
-    return path.parent.parent if path.parent.name.lower() == "analysis" else Path.cwd()
+    return path.parents[2]
 
 
 def read_input(path: Path) -> list[dict[str, Any]]:
@@ -204,7 +204,7 @@ def write_csv(path: Path, rows: list[dict[str, Any]], fieldnames: list[str] | No
 def main() -> None:
     parser = argparse.ArgumentParser(description="Sensitivity analysis for UIT Wi-Fi Markov results")
     parser.add_argument("--input", default="data/processed/wifi_markov_internet.csv")
-    parser.add_argument("--output-dir", default="results/sensitivity")
+    parser.add_argument("--output-dir", default="results/tv2_kq/sensitivity")
     parser.add_argument("--excluded-sessions", nargs="*", default=EXCLUDED_SESSIONS)
     args = parser.parse_args()
 
