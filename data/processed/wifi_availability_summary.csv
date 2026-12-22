@@ -1,0 +1,31 @@
+session_id,location_id,location_name,building,floor,environment,time_slot,ssid,assigned_member,final_status
+L01_PUB_AFT,L01,Phong hoc tang 2 toa B,B,2,Indoor,Afternoon,UIT Public,TV1,Collected
+L01_PUB_MOR,L01,Phong hoc tang 2 toa B,B,2,Indoor,Morning,UIT Public,TV1,Collected
+L02_PUB_AFT,L02,Ghe da canh toa C,C,0,Outdoor,Afternoon,UIT Public,TV1,Collected
+L02_PUB_MOR,L02,Ghe da canh toa C,C,0,Outdoor,Morning,UIT Public,TV1,Collected
+L03_PUB_AFT,L03,Toa B Tang 1,B,1,Indoor,Afternoon,UIT Public,TV1,Collected
+L03_PUB_MOR,L03,Toa B Tang 1,B,1,Indoor,Morning,UIT Public,TV1,Collected
+L04_PUB_AFT,L04,Toa B Tang 4,B,4,Indoor,Afternoon,UIT Public,TV1,Collected
+L04_PUB_MOR,L04,Toa B Tang 4,B,4,Indoor,Morning,UIT Public,TV1,Collected
+L05_PUB_AFT,L05,Toa B Tang 8,B,8,Indoor,Afternoon,UIT Public,TV1,Collected
+L05_PUB_MOR,L05,Toa B Tang 8,B,8,Indoor,Morning,UIT Public,TV1,Collected
+L06_PUB_AFT,L06,Toa C Tang 2,C,2,Indoor,Afternoon,UIT Public,TV2,Collected
+L06_PUB_MOR,L06,Toa C Tang 2,C,2,Indoor,Morning,UIT Public,TV2,Collected
+L07_PUB_AFT,L07,Hoi truong A,A,3,Indoor,Afternoon,UIT Public,TV2,Collected
+L07_PUB_MOR,L07,Hoi truong A,A,3,Indoor,Morning,UIT Public,TV2,Collected
+L08_PUB_AFT,L08,Thu vien A,A,1,Indoor,Afternoon,UIT Public,TV2,Collected
+L08_PUB_MOR,L08,Thu vien A,A,1,Indoor,Morning,UIT Public,TV2,Collected
+L09_PUB_AFT,L09,Toa E Tang 10,E,10,Indoor,Afternoon,UIT Public,TV2,Collected
+L09_PUB_MOR,L09,Toa E Tang 10,E,10,Indoor,Morning,UIT Public,TV2,Collected
+L10_PUB_AFT,L10,Toa E Tang 9,E,9,Indoor,Afternoon,UIT Public,TV2,Collected
+L10_PUB_MOR,L10,Toa E Tang 9,E,9,Indoor,Morning,UIT Public,TV2,Collected
+L11_PUB_AFT,L11,Duong di can tin,Service,0,Outdoor,Afternoon,UIT Public,TV3,Collected
+L11_PUB_MOR,L11,Duong di can tin,Service,0,Outdoor,Morning,UIT Public,TV3,Collected
+L12_PUB_AFT,L12,San truong UIT,Campus,0,Outdoor,Afternoon,UIT Public,TV3,Collected
+L12_PUB_MOR,L12,San truong UIT,Campus,0,Outdoor,Morning,UIT Public,TV3,Collected
+L13_PUB_AFT,L13,Ham xe toa B,B,-1,Basement,Afternoon,UIT Public,TV3,Collected
+L13_PUB_MOR,L13,Ham xe toa B,B,-1,Basement,Morning,UIT Public,TV3,Collected
+L14_PUB_AFT,L14,Toa B Tang 2,B,2,Indoor,Afternoon,UIT Public,TV3,Collected
+L14_PUB_MOR,L14,Toa B Tang 2,B,2,Indoor,Morning,UIT Public,TV3,Collected
+L15_PUB_AFT,L15,Toa C Tang 1,C,1,Indoor,Afternoon,UIT Public,TV3,Collected
+L15_PUB_MOR,L15,Toa C Tang 1,C,1,Indoor,Morning,UIT Public,TV3,Collected

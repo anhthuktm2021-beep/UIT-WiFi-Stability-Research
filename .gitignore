@@ -4,18 +4,6 @@ __pycache__/
 .venv/
 venv/
 
-# Raw & test research data
-data/raw/*
-!data/raw/.gitkeep
-data/test/*
-
-# Processed data
-data/processed/*
-!data/processed/.gitkeep
-
-# Local metadata
-data/metadata/*
-
 # Results
 results/*
 !results/.gitkeep
