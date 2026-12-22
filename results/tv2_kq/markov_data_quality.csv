@@ -1,0 +1,9 @@
+﻿metric,value
+input_rows,9000
+removed_non_internet,0
+removed_invalid_status,0
+removed_invalid_sequence_or_id,0
+removed_duplicate_sequence_rows,0
+used_rows,9000
+sessions,30
+locations,15
