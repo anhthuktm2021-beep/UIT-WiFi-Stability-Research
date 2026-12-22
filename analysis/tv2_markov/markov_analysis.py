@@ -1,7 +1,7 @@
 """Markov-chain analysis for the UIT Wi-Fi stability project.
 
 Input (default): data/processed/wifi_markov_internet.csv
-Outputs (default): results/
+Outputs (default): results/tv2_kq/
 
 The script deliberately keeps undefined transition probabilities blank in CSV
 when a state has no observed outgoing transitions. It never replaces these
@@ -15,19 +15,26 @@ import csv
 import math
 import sys
 from collections import Counter, defaultdict
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterable
 
 STATES = ["Good", "Fair", "Weak", "Disconnected"]
-REQUIRED_COLUMNS = {"session_id", "location_id", "time_slot", "sequence", "status"}
+REQUIRED_COLUMNS = {
+    "session_id",
+    "location_id",
+    "time_slot",
+    "sequence",
+    "status",
+    "timestamp",
+}
+MAX_TIMESTAMP_GAP_SECONDS = 1.5
 
 
 def project_root() -> Path:
-    """Return project root when this file is inside analysis/, else cwd."""
+    """Return the project root from this script's location."""
     script_path = Path(__file__).resolve()
-    if script_path.parent.name.lower() == "analysis":
-        return script_path.parent.parent
-    return Path.cwd()
+    return script_path.parents[2]
 
 
 def load_data(path: Path) -> tuple[list[dict[str, Any]], dict[str, int], list[str]]:
@@ -97,6 +104,14 @@ def load_data(path: Path) -> tuple[list[dict[str, Any]], dict[str, int], list[st
             quality["removed_invalid_sequence_or_id"] += 1
             continue
 
+        try:
+            timestamp = datetime.fromisoformat(str(row.get("timestamp", "")).strip())
+        except ValueError as error:
+            raise ValueError(
+                f"Dong {line_number}: timestamp khong hop le "
+                f"('{row.get('timestamp', '')}')"
+            ) from error
+
         if not session_id or not location_id or not time_slot:
             quality["removed_invalid_sequence_or_id"] += 1
             continue
@@ -109,6 +124,7 @@ def load_data(path: Path) -> tuple[list[dict[str, Any]], dict[str, int], list[st
                 "time_slot": time_slot,
                 "sequence": sequence,
                 "status": status,
+                "_timestamp": timestamp,
             }
         )
 
@@ -257,6 +273,7 @@ def analyze_group(rows: list[dict[str, Any]]) -> dict[str, Any]:
     state_counts = Counter(row["status"] for row in rows)
     n_transitions = 0
     n_gaps = 0
+    n_timestamp_gaps = 0
 
     by_session: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in rows:
@@ -268,6 +285,10 @@ def analyze_group(rows: list[dict[str, Any]]) -> dict[str, Any]:
             # Do not bridge missing seconds or join separate measurement sessions.
             if nxt["sequence"] != current["sequence"] + 1:
                 n_gaps += 1
+                continue
+            timestamp_gap = (nxt["_timestamp"] - current["_timestamp"]).total_seconds()
+            if not 0 < timestamp_gap <= MAX_TIMESTAMP_GAP_SECONDS:
+                n_timestamp_gaps += 1
                 continue
             from_index = STATES.index(current["status"])
             to_index = STATES.index(nxt["status"])
@@ -324,6 +345,7 @@ def analyze_group(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "n_observations": n_observations,
         "n_transitions": n_transitions,
         "n_sequence_gaps": n_gaps,
+        "n_timestamp_gaps": n_timestamp_gaps,
         "empirical": empirical,
         "pi": pi,
         "stationary_status": stationary_status,
@@ -388,6 +410,7 @@ def run_analysis(input_path: Path, output_dir: Path) -> dict[str, Any]:
                 "n_observations": result["n_observations"],
                 "n_valid_transitions": result["n_transitions"],
                 "n_sequence_gaps": result["n_sequence_gaps"],
+                "n_timestamp_gaps": result["n_timestamp_gaps"],
                 "P_Good_to_Good": format_number(result["p_gg"]),
                 "P_Good_to_Disconnected": format_number(result["p_gd"]),
                 "P_Disconnected_to_Good": format_number(result["p_dg"]),
@@ -463,6 +486,7 @@ def run_analysis(input_path: Path, output_dir: Path) -> dict[str, Any]:
             "n_observations",
             "n_valid_transitions",
             "n_sequence_gaps",
+            "n_timestamp_gaps",
             "P_Good_to_Good",
             "P_Good_to_Disconnected",
             "P_Disconnected_to_Good",
@@ -509,6 +533,15 @@ def run_analysis(input_path: Path, output_dir: Path) -> dict[str, Any]:
         stationary_rows,
     )
 
+    overall = next(row for row in summary_rows if row["group_type"] == "overall")
+    quality["excluded_timestamp_transitions"] = overall["n_timestamp_gaps"]
+    quality["maximum_accepted_timestamp_gap_seconds"] = MAX_TIMESTAMP_GAP_SECONDS
+    if overall["n_timestamp_gaps"]:
+        warnings.append(
+            f"Da loai {overall['n_timestamp_gaps']} chuyen tiep co khoang timestamp "
+            f"khong hop le (cho phep toi da {MAX_TIMESTAMP_GAP_SECONDS:g} giay)."
+        )
+
     # A separate audit file makes all dropped/used rows transparent.
     quality_rows = [{"metric": key, "value": value} for key, value in quality.items()]
     write_csv(
@@ -517,7 +550,6 @@ def run_analysis(input_path: Path, output_dir: Path) -> dict[str, Any]:
         quality_rows,
     )
 
-    overall = next(row for row in summary_rows if row["group_type"] == "overall")
     return {
         "quality": quality,
         "warnings": warnings,
@@ -538,8 +570,8 @@ def main() -> int:
     )
     parser.add_argument(
         "--output-dir",
-        default="results",
-        help="Thu muc xuat ket qua (mac dinh: results)",
+        default="results/tv2_kq",
+        help="Thu muc xuat ket qua (mac dinh: results/tv2_kq)",
     )
     args = parser.parse_args()
 
@@ -568,6 +600,7 @@ def main() -> int:
     print(f"So dia diem: {quality['locations']}")
     print(f"So chuyen tiep hop le (overall): {overall['n_valid_transitions']}")
     print(f"So khoang gap sequence (overall): {overall['n_sequence_gaps']}")
+    print(f"So khoang timestamp bi loai (overall): {overall['n_timestamp_gaps']}")
     print(f"P(Good -> Good): {overall['P_Good_to_Good'] or 'N/A'}")
     print(f"P(Good -> Disconnected): {overall['P_Good_to_Disconnected'] or 'N/A'}")
     print(f"P(Disconnected -> Good): {overall['P_Disconnected_to_Good'] or 'N/A'}")

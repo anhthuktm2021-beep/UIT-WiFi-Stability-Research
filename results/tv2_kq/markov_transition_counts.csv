@@ -2,7 +2,7 @@
 overall,ALL,Good,742,692,222,434,2090
 overall,ALL,Fair,686,1060,301,645,2692
 overall,ALL,Weak,228,284,194,232,938
-overall,ALL,Disconnected,433,660,217,1940,3250
+overall,ALL,Disconnected,433,660,216,1940,3249
 location,L01,Good,93,73,23,52,241
 location,L01,Fair,59,55,13,48,175
 location,L01,Weak,24,12,6,9,51
@@ -34,7 +34,7 @@ location,L07,Disconnected,16,56,10,14,96
 location,L08,Good,0,2,1,9,12
 location,L08,Fair,0,25,7,74,106
 location,L08,Weak,1,5,13,45,64
-location,L08,Disconnected,11,74,43,288,416
+location,L08,Disconnected,11,74,42,288,415
 location,L09,Good,21,60,9,21,111
 location,L09,Fair,59,183,34,52,328
 location,L09,Weak,12,29,4,11,56
@@ -126,7 +126,7 @@ location_time_slot,L08_Afternoon,Disconnected,0,29,38,133,200
 location_time_slot,L08_Morning,Good,0,2,1,9,12
 location_time_slot,L08_Morning,Fair,0,15,1,47,63
 location_time_slot,L08_Morning,Weak,1,1,1,5,8
-location_time_slot,L08_Morning,Disconnected,11,45,5,155,216
+location_time_slot,L08_Morning,Disconnected,11,45,4,155,215
 location_time_slot,L09_Afternoon,Good,10,28,7,7,52
 location_time_slot,L09_Afternoon,Fair,25,98,23,21,167
 location_time_slot,L09_Afternoon,Weak,10,17,4,8,39
@@ -190,4 +190,4 @@ time_slot,Afternoon,Disconnected,171,241,131,1106,1649
 time_slot,Morning,Good,336,389,72,271,1068
 time_slot,Morning,Fair,390,567,123,404,1484
 time_slot,Morning,Weak,76,111,50,95,332
-time_slot,Morning,Disconnected,262,419,86,834,1601
+time_slot,Morning,Disconnected,262,419,85,834,1600

@@ -7,3 +7,5 @@ removed_duplicate_sequence_rows,0
 used_rows,9000
 sessions,30
 locations,15
+excluded_timestamp_transitions,1
+maximum_accepted_timestamp_gap_seconds,1.5

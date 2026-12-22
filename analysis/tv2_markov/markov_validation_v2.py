@@ -9,6 +9,7 @@ is used to avoid false CHECK results caused only by decimal rounding.
 
 from __future__ import annotations
 
+import argparse
 import csv
 import math
 from pathlib import Path
@@ -34,8 +35,18 @@ def to_float(value: str | None) -> float:
 
 
 def main() -> None:
-    project_root = Path(__file__).resolve().parent.parent
-    results_dir = project_root / "results"
+    parser = argparse.ArgumentParser(description="Validate Markov analysis outputs.")
+    parser.add_argument(
+        "--results-dir",
+        default="results/tv2_kq",
+        help="Directory containing the Markov CSV outputs.",
+    )
+    args = parser.parse_args()
+
+    project_root = Path(__file__).resolve().parents[2]
+    results_dir = Path(args.results_dir)
+    if not results_dir.is_absolute():
+        results_dir = project_root / results_dir
     prob_path = results_dir / "markov_transition_probabilities.csv"
     stationary_path = results_dir / "markov_stationary_distribution.csv"
 

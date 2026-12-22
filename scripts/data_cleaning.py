@@ -1,6 +1,7 @@
 import csv
 import statistics
 from collections import defaultdict
+from datetime import datetime
 from pathlib import Path
 
 from data_validator import (
@@ -13,6 +14,7 @@ from data_validator import (
 BASE_DIR = Path(__file__).resolve().parent.parent
 LOCATIONS_FILE = BASE_DIR / "config" / "locations.csv"
 PROCESSED_DIR = BASE_DIR / "data" / "processed"
+MAX_MARKOV_GAP_SECONDS = 1.5
 
 
 def load_locations() -> dict[str, dict]:
@@ -226,9 +228,18 @@ def main():
 
         internet_only = [r for r in sorted_session if r["target"] == "Internet"]
         for i, r in enumerate(internet_only):
-            prev_seq = int(internet_only[i - 1]["sequence"]) if i > 0 else -1
             curr_seq = int(r["sequence"])
-            prev_status = internet_only[i - 1]["status"] if (i > 0 and curr_seq == prev_seq + 1) else ""
+            prev_status = ""
+            if i > 0:
+                previous = internet_only[i - 1]
+                prev_seq = int(previous["sequence"])
+                if curr_seq == prev_seq + 1:
+                    timestamp_gap = (
+                        datetime.fromisoformat(r["timestamp"])
+                        - datetime.fromisoformat(previous["timestamp"])
+                    ).total_seconds()
+                    if 0 < timestamp_gap <= MAX_MARKOV_GAP_SECONDS:
+                        prev_status = previous["status"]
             markov_internet_rows.append({
                 **r,
                 "prev_status": prev_status,

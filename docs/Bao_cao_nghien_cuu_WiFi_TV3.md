@@ -182,10 +182,10 @@ Theo mô hình rời rạc lấy mẫu mỗi giây, trạng thái `Disconnected`
 
 | Chỉ tiêu | Toàn bộ 30 phiên | Khi loại 4 phiên chết sóng ($n = 26$) |
 | :--- | :---: | :---: |
-| Tổng episode mất kết nối | 1.322 | 1.298 |
-| Trung bình episode/phiên | 44,0667 | 49,9231 |
-| Phương sai mẫu ($ddof = 1$) | 394,6161 | 174,1538 |
-| Fano factor ($s^2 / \bar{x}$) | **8,95498** | **3,4884** |
+| Tổng episode mất kết nối | 1.322 | 1.302 |
+| Trung bình episode/phiên | 44,0667 | 50,0769 |
+| Phương sai mẫu ($ddof = 1$) | 394,6161 | 174,5538 |
+| Fano factor ($s^2 / \bar{x}$) | **8,95498** | **3,4857** |
 
 Fano factor bằng khoảng **8,95** cho thấy phương sai số sự kiện giữa các phiên lớn gần chín lần trung bình — dấu hiệu rõ rệt của *overdispersion* so với mô hình Poisson đồng nhất. Tuy nhiên, cần lưu ý hiệu ứng gộp chuỗi rớt dài ở **4 phiên vùng sóng cực yếu/chết sóng** mất mạng trên 250/300 giây (`L13_PUB_MOR`: 291s, `L13_PUB_AFT`: 299s, `L10_PUB_AFT`: 299s, `L14_PUB_AFT`: 293s): khi chỉ có vài episode dài gần trọn phiên, số đếm episode bị kéo giảm đột ngột (2–8 episode), đẩy Fano factor toàn mẫu tăng vọt. Nếu loại bỏ 4 phiên này, Fano factor giảm mạnh xuống còn **3,49**.
 

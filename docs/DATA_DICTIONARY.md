@@ -55,10 +55,10 @@ Là tập con `target = Internet` (`1.1.1.1`) của `wifi_clean_all.csv`, bổ s
 
 | Tên cột | Kiểu | Null | Ý nghĩa |
 | :--- | :--- | :---: | :--- |
-| `prev_status` | `string` | **30** | Trạng thái ở tick liền trước trong cùng phiên; rỗng ở dòng đầu tiên (`sequence = 1`) của mỗi phiên |
-| `is_state_change` | `float` | **30** | `1,0` nếu `status != prev_status`, `0,0` nếu giữ nguyên; rỗng ở 30 dòng đầu mỗi phiên |
+| `prev_status` | `string` | **31** | Trạng thái ở tick liền trước trong cùng phiên; rỗng ở dòng đầu tiên mỗi phiên và sau khoảng timestamp bất thường |
+| `is_state_change` | `float` | **31** | `1,0` nếu `status != prev_status`, `0,0` nếu giữ nguyên; rỗng khi không có chuyển tiếp hợp lệ |
 
-*(Lưu ý: Cặp `sequence 272 -> 273` của `L08_PUB_MOR` cách nhau 44,627 giây; cần lọc theo khoảng cách `timestamp` trước khi đếm ma trận chuyển trạng thái.)*
+*(Lưu ý: Cặp `sequence 272 -> 273` của `L08_PUB_MOR` cách nhau 44,627 giây; `prev_status` và `is_state_change` không được gán qua khoảng này. Ma trận Markov chỉ tính chuyển tiếp có timestamp tăng dương và cách nhau tối đa 1,5 giây.)*
 
 ---
 

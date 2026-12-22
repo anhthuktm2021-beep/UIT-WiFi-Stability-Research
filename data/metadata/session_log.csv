@@ -1,6 +1,6 @@
 session_id,date,start_time,end_time,assigned_member,device_id,location_id,location_name,time_slot,planned_ssid,detected_ssid,gateway_ip,crowd_level,duration_sec,total_ticks,gw_timeouts,ext_timeouts,note
 L04_PUB_MOR,2026-12-12,07:33:52,07:38:52,TV1,DESKTOP-66IT6JT,L04,Toa B Tang 4,Morning,UIT Public,UIT Public,10.45.0.1,Medium,300,300,0,35,Do tai B4.02
-L05_PUB_MOR,2026-12-12,10:58:04,11:03:04,TV1,DESKTOP-66IT6JT,L05,Toa B Tang 8,Morning,UIT Public,UIT Public,10.45.0.1,Low,300,300,0,82,Hanh lang tang 4
+L05_PUB_MOR,2026-12-12,10:58:04,11:03:04,TV1,DESKTOP-66IT6JT,L05,Toa B Tang 8,Morning,UIT Public,UIT Public,10.45.0.1,Low,300,300,0,82,Hanh lang tang 8
 L01_PUB_MOR,2026-12-12,11:05:50,11:10:50,TV1,DESKTOP-66IT6JT,L01,Phong hoc tang 2 toa B,Morning,UIT Public,UIT Public,10.45.0.1,Medium,300,300,2,86,Hanh lang tang 2
 L03_PUB_MOR,2026-12-12,11:12:00,11:17:00,TV1,DESKTOP-66IT6JT,L03,Toa B Tang 1,Morning,UIT Public,UIT Public,10.45.0.1,High,300,300,3,106,Hanh lang tang 1
 L02_PUB_MOR,2026-12-12,11:18:55,11:23:55,TV1,DESKTOP-66IT6JT,L02,Ghe da canh toa C,Morning,UIT Public,UIT Public,10.45.0.1,Medium,300,300,0,64,Day ghe da gan toa C

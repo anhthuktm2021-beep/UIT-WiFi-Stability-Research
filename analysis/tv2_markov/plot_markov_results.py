@@ -156,12 +156,12 @@ def main() -> int:
     )
     parser.add_argument(
         "--results-dir",
-        default="results",
-        help="Thu muc chua CSV ket qua (mac dinh: results).",
+        default="results/tv2_kq",
+        help="Thu muc chua CSV ket qua (mac dinh: results/tv2_kq).",
     )
     args = parser.parse_args()
 
-    script_project_root = Path(__file__).resolve().parent.parent
+    script_project_root = Path(__file__).resolve().parents[2]
     project_root = Path(args.project_root).resolve() if args.project_root else script_project_root
     results_dir = Path(args.results_dir)
     if not results_dir.is_absolute():

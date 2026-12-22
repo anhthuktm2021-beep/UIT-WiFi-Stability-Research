@@ -4771,7 +4771,7 @@ timestamp,session_id,date,time_slot,assigned_member,device_id,location_id,buildi
 2026-12-10 10:42:00.260,L08_PUB_MOR,2026-12-10,Morning,TV2,DESKTOP-H1F2PVQ,L08,A,1,Indoor,High,UIT Public,1,Internet,1.1.1.1,270,,1,Disconnected,Fair,1
 2026-12-10 10:42:01.260,L08_PUB_MOR,2026-12-10,Morning,TV2,DESKTOP-H1F2PVQ,L08,A,1,Indoor,High,UIT Public,1,Internet,1.1.1.1,271,62.0,0,Fair,Disconnected,1
 2026-12-10 10:42:02.260,L08_PUB_MOR,2026-12-10,Morning,TV2,DESKTOP-H1F2PVQ,L08,A,1,Indoor,High,UIT Public,1,Internet,1.1.1.1,272,,1,Disconnected,Fair,1
-2026-12-10 10:42:46.887,L08_PUB_MOR,2026-12-10,Morning,TV2,DESKTOP-H1F2PVQ,L08,A,1,Indoor,High,UIT Public,1,Internet,1.1.1.1,273,196.0,0,Weak,Disconnected,1
+2026-12-10 10:42:46.887,L08_PUB_MOR,2026-12-10,Morning,TV2,DESKTOP-H1F2PVQ,L08,A,1,Indoor,High,UIT Public,1,Internet,1.1.1.1,273,196.0,0,Weak,,
 2026-12-10 10:42:47.237,L08_PUB_MOR,2026-12-10,Morning,TV2,DESKTOP-H1F2PVQ,L08,A,1,Indoor,High,UIT Public,1,Internet,1.1.1.1,274,,1,Disconnected,Weak,1
 2026-12-10 10:42:47.361,L08_PUB_MOR,2026-12-10,Morning,TV2,DESKTOP-H1F2PVQ,L08,A,1,Indoor,High,UIT Public,1,Internet,1.1.1.1,275,,1,Disconnected,Disconnected,0
 2026-12-10 10:42:47.860,L08_PUB_MOR,2026-12-10,Morning,TV2,DESKTOP-H1F2PVQ,L08,A,1,Indoor,High,UIT Public,1,Internet,1.1.1.1,276,349.0,0,Weak,Disconnected,1
