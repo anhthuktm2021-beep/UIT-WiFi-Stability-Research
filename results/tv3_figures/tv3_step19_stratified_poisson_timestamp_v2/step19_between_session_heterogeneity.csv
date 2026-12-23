@@ -1,0 +1,2 @@
+number_of_sessions,mean_events_per_session,variance_events_per_session,fano_factor_between_sessions,interpretation,note
+30,44.06666666666667,394.6160919540229,8.954979393812925,Between-session count overdispersion,Descriptive Fano factor on event counts. Session exposure is reported separately; L08_PUB_MOR has reduced observed exposure.

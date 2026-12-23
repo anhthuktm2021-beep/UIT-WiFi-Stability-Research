@@ -1,0 +1,2 @@
+﻿zero_success_locations,total_locations,simulations_per_location,monte_carlo_resolution,exact_upper_95_clopper_pearson,interpretation
+15,15,100000,1e-05,2.995687401941005e-05,"15/15 khu vực có 0 phiên sống sót trong 100,000 lần mô phỏng. Với 0 thành công/100,000 lần mô phỏng, cận trên chính xác một phía 95% theo Clopper-Pearson là 2.9956874e-05. Không được diễn giải tỷ lệ Monte Carlo bằng 0 thành xác suất toán học bằng 0. Dùng log10 xác suất Markov để biểu diễn các giá trị cực nhỏ."

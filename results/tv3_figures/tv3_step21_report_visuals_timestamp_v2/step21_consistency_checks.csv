@@ -1,0 +1,89 @@
+﻿check,passed,detail
+Source exists: wifi_poisson_5min.csv,True,data\processed\wifi_poisson_5min.csv
+Source readable: wifi_poisson_5min.csv,True,"30 rows, 19 columns"
+Source exists: wifi_disconnect_events.csv,True,data\processed\wifi_disconnect_events.csv
+Source readable: wifi_disconnect_events.csv,True,"1322 rows, 17 columns"
+Source exists: wifi_markov_internet.csv,True,data\processed\wifi_markov_internet.csv
+Source readable: wifi_markov_internet.csv,True,"9000 rows, 21 columns"
+Source exists: step10_markov_transition_matrix.csv,True,results\tv3\step10_markov_transition_matrix.csv
+Source readable: step10_markov_transition_matrix.csv,True,"4 rows, 5 columns"
+Source exists: step10_markov_initial_distribution.csv,True,results\tv3\step10_markov_initial_distribution.csv
+Source readable: step10_markov_initial_distribution.csv,True,"4 rows, 2 columns"
+Source exists: tv3_step20_final_model_selection_timestamp_v2/step20_probability_comparison.csv,True,results\tv3_step20_final_model_selection_timestamp_v2\step20_probability_comparison.csv
+Source readable: step20_probability_comparison.csv,True,"8 rows, 13 columns"
+Source exists: step16_cv_common_fold_comparison.csv,True,results\tv3_step16_lolo_cv\step16_cv_common_fold_comparison.csv
+Source readable: step16_cv_common_fold_comparison.csv,True,"3 rows, 8 columns"
+Source exists: by_location.csv,True,results\tv3_step13_heterogeneity\by_location.csv
+Source readable: by_location.csv,True,"15 rows, 8 columns"
+Source exists: tv3_step19_stratified_poisson_timestamp_v2/step19_by_location.csv,True,results\tv3_step19_stratified_poisson_timestamp_v2\step19_by_location.csv
+Source readable: step19_by_location.csv,True,"15 rows, 10 columns"
+Source exists: tv3_step19_stratified_poisson_timestamp_v2/step19_morning_afternoon_paired.csv,True,results\tv3_step19_stratified_poisson_timestamp_v2\step19_morning_afternoon_paired.csv
+Source readable: step19_morning_afternoon_paired.csv,True,"15 rows, 3 columns"
+Source exists: step12_parametric_bootstrap_gof_summary.csv,True,results\tv3\step12_parametric_bootstrap_gof_summary.csv
+Source readable: step12_parametric_bootstrap_gof_summary.csv,True,"2 rows, 5 columns"
+Source exists: clustering_overall_summary.csv,True,results\tv3_step17_clustering\clustering_overall_summary.csv
+Source readable: clustering_overall_summary.csv,True,"1 rows, 11 columns"
+Source exists: tv3_step18_exponential_gof_timestamp/exponential_gof_overall.csv,True,results\tv3_step18_exponential_gof_timestamp\exponential_gof_overall.csv
+Source readable: exponential_gof_overall.csv,True,"1 rows, 19 columns"
+Source exists: tv3_step19_stratified_poisson_timestamp_v2/step19_overall_summary.csv,True,results\tv3_step19_stratified_poisson_timestamp_v2\step19_overall_summary.csv
+Source readable: step19_overall_summary.csv,True,"1 rows, 18 columns"
+Source exists: tv3_step20_final_model_selection_timestamp_v2/step20_key_findings.csv,True,results\tv3_step20_final_model_selection_timestamp_v2\step20_key_findings.csv
+Source readable: step20_key_findings.csv,True,"20 rows, 4 columns"
+Source exists: step10_excluded_abnormal_transitions.csv,True,results\tv3\step10_excluded_abnormal_transitions.csv
+Source readable: step10_excluded_abnormal_transitions.csv,True,"1 rows, 7 columns"
+Source exists: tv3_step19_stratified_poisson_timestamp_v2/step19_timestamp_interarrival_observations.csv,True,results\tv3_step19_stratified_poisson_timestamp_v2\step19_timestamp_interarrival_observations.csv
+Source readable: step19_timestamp_interarrival_observations.csv,True,"1291 rows, 8 columns"
+Source exists: tv3_step19_stratified_poisson_timestamp_v2/step19_excluded_interarrival_intervals.csv,True,results\tv3_step19_stratified_poisson_timestamp_v2\step19_excluded_interarrival_intervals.csv
+Source readable: step19_excluded_interarrival_intervals.csv,True,"1 rows, 9 columns"
+Source exists: tv3_step19_stratified_poisson_timestamp_v2/step19_observation_exposure_by_session.csv,True,results\tv3_step19_stratified_poisson_timestamp_v2\step19_observation_exposure_by_session.csv
+Source readable: step19_observation_exposure_by_session.csv,True,"30 rows, 10 columns"
+Source exists: tv3_step20_final_model_selection_timestamp_v2/step20_timestamp_interarrival_audit.csv,True,results\tv3_step20_final_model_selection_timestamp_v2\step20_timestamp_interarrival_audit.csv
+Source readable: step20_timestamp_interarrival_audit.csv,True,"1292 rows, 8 columns"
+Source exists: tv3_step20_final_model_selection_timestamp_v2/step20_timestamp_excluded_interarrivals.csv,True,results\tv3_step20_final_model_selection_timestamp_v2\step20_timestamp_excluded_interarrivals.csv
+Source readable: step20_timestamp_excluded_interarrivals.csv,True,"1 rows, 8 columns"
+Markov timestamps all parse,True,0
+Valid transition arithmetic,True,"{'sessions': 30, 'observations': 9000, 'adjacent_transitions': 8970, 'abnormal_transitions': 1, 'valid_transitions': 8969, 'max_gap_seconds': 1.5, 'invalid_timestamps': 0}"
+Step 10 excluded count matches raw audit,True,Step10=1; Raw=1
+Markov matrix rows sum to one,True,"{'Good': 1.0, 'Fair': 1.0, 'Weak': 1.0, 'Disconnected': 1.0}"
+"Markov probabilities within [0,1]",True,Min=0.066482; Max=0.597107
+Initial distribution sums to one,True,0.9999999999999998
+Probability confidence intervals contain point estimates,True,4 valid rows / 4 total rows
+At least three probability estimates available,True,4 unique model estimates
+Three LOLO models available,True,"['NB2_Baseline', 'NB2_Time_Crowd', 'NB2_Time_Crowd_Environment']"
+All LOLO models use 14 common folds,True,"[14, 14, 14]"
+Two sessions per location in raw data,True,"{'L01': 2, 'L02': 2, 'L03': 2, 'L04': 2, 'L05': 2, 'L06': 2, 'L07': 2, 'L08': 2, 'L09': 2, 'L10': 2, 'L11': 2, 'L12': 2, 'L13': 2, 'L14': 2, 'L15': 2}"
+Interarrival observations positive,True,1292 positive gaps
+Interarrival display accounts for all observations,True,Inside=1285; Outside=7; Total=1292
+Timestamp interarrival count matches audited Step 20,True,Valid=1291; excluded=1
+Timestamp interarrival values positive and finite,True,n=1291
+Timestamp mean agrees with Step 18 audit,True,Computed mean=6.546548 seconds; expected about 6.546548
+Expected 30 sessions,True,30
+Expected 15 locations,True,15
+Expected 1322 disconnect episodes,True,1322
+One row per session,True,30 rows; 30 unique sessions
+Expected 1322 event records,True,1322
+Expected 9000 Markov observations,True,9000
+All 30 Markov sessions have 300 observations,True,30 sessions; range=300-300
+No duplicate timestamps within sessions,True,0
+Expected one abnormal timestamp gap,True,1
+Expected 8969 valid Markov transitions,True,8969
+Required main figure: fig21_01_dataset_overview.png,True,70208 bytes
+Required main figure: fig21_02_markov_transition_matrix.png,True,171577 bytes
+Required main figure: fig21_03_zero_disconnect_probability.png,True,129209 bytes
+Required main figure: fig21_04_lolo_model_comparison.png,True,175922 bytes
+Required main figure: fig21_05_disconnects_by_location.png,True,200498 bytes
+Required main figure: fig21_06_interarrival_distribution.png,True,144706 bytes
+Required main figure: fig21_07_timestamp_interarrival_distribution.png,True,122585 bytes
+Required table: table21_dataset_overview.csv,True,341 bytes
+Required table: table21_markov_transition_matrix.csv,True,378 bytes
+Required table: table21_markov_initial_distribution.csv,True,138 bytes
+Required table: table21_probability_comparison.csv,True,540 bytes
+Required table: table21_lolo_model_comparison.csv,True,308 bytes
+Required table: table21_disconnects_by_location.csv,True,717 bytes
+Required table: table21_interarrival_summary.csv,True,238 bytes
+Required table: table21_poisson_nb2_gof.csv,True,205 bytes
+Required table: table21_exponential_gof.csv,True,667 bytes
+Required table: table21_conditional_uniformity.csv,True,808 bytes
+Required table: table21_timestamp_interarrival_summary.csv,True,255 bytes
+Required table: table21_timestamp_interarrival_observations.csv,True,85363 bytes
+Required table: table21_timestamp_excluded_interarrivals.csv,True,233 bytes

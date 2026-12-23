@@ -1,0 +1,2 @@
+﻿number_of_sessions,number_of_locations,total_disconnect_events,mean_events_per_session,variance_events_per_session,fano_factor_session_counts,sessions_with_cv_below_1,sessions_with_cv_above_1,sessions_with_fano_below_1,sessions_with_fano_above_1,sessions_runs_p_below_005
+30,15,1322,44.06666666666667,394.6160919540229,8.954979393812925,26,2,28,2,25

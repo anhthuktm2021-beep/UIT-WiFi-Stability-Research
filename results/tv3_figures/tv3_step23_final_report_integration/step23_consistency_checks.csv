@@ -1,0 +1,26 @@
+﻿check,passed,severity,detail
+Required source files exist,True,required,Missing=none
+Raw Markov file has expected row count and columns,True,required,Rows=9000; expected=9000; missing_columns=[]
+Raw Markov file contains only UIT Public,True,required,SSID values=['UIT Public']
+Step 20 consistency checks all passed,True,required,Total=27; passed=27; failed=0
+Step 21 consistency checks all passed,True,required,Total=88; passed=88; failed=0
+Step 22 v3 consistency checks all passed,True,required,Total=22; passed=22; failed=0
+Step 21 report tables inventoried,True,warning,Found 25 table files.
+Step 21 figure catalog available,True,warning,Catalog=C:\Users\DELL\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\results\tv3_step21_report_visuals_timestamp_v2\tables\step21_figure_catalog.csv; declared figures=13
+Step 21 catalog figures exist,True,warning,Declared=13; actual image files=13; missing=[]
+Event file has required interarrival columns,True,required,Missing=none
+Expected disconnect event count,True,required,Observed=1322; expected=1322
+Expected number of start-to-start interarrivals,True,required,Observed=1292; expected=1292
+Stored inter_event_sec matches end-to-start definition,True,required,Non-null=1292; mismatches=0
+Start-to-start mean interarrival matches validated Step 18 result,True,required,Recomputed mean=6.559597523220 seconds
+Step 19 Wilcoxon output schema valid,True,required,Missing=none
+"Wilcoxon p-value is finite and within [0, 1]",True,required,p=0.046826465481519; alpha=0.05
+Wilcoxon configuration matches documented method,True,required,method=approx; zero_method=wilcox; continuity_correction=False
+Step 22 v3 summary schema valid,True,required,Missing=none
+Step 22 has 15 start-Good location estimates,True,required,Rows=15; locations=15
+"Step 22 duration is 1,800 seconds",True,required,Durations=[1800]
+"Step 22 uses 100,000 simulations per location",True,required,Simulation counts=[100000]
+Step 22 log10 probabilities are finite,True,required,Non-finite values=0
+Top-four order stable across tau sensitivity,True,required,"Top-four by tau={5.0: ['L07', 'L09', 'L04', 'L15'], 20.0: ['L07', 'L09', 'L04', 'L15'], 50.0: ['L07', 'L09', 'L04', 'L15']}"
+Monte Carlo zero-success interpretation documented,True,interpretation,Zero-success cases=15/15; resolution=1/N=1e-05; exact upper one-sided 95%=2.9956874e-05
+Step 23 report figures generated,True,warning,"Generated 4 PNG files: ['step23_30min_probability_log10.png', 'step23_disconnect_rate_by_location.png', 'step23_interarrival_histogram.png', 'step23_tau_sensitivity_top6.png']"

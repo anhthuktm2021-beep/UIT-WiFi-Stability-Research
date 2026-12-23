@@ -1,0 +1,140 @@
+
+STEP 21 - FINAL REPORT TABLES AND VISUALIZATIONS
+UIT WIFI STABILITY RESEARCH
+MEMBER: TV3
+VERSION: 4.0 - TIMESTAMP-CORRECTED
+
+============================================================
+OUTPUT
+============================================================
+
+Output directory:
+C:\Users\DELL\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\results\tv3_step21_report_visuals_timestamp_v2
+
+Main figures:
+7
+
+Appendix figures:
+6
+
+Tables:
+23
+
+Consistency checks passed:
+88
+
+Consistency checks failed:
+0
+
+
+============================================================
+MARKOV TIMESTAMP AUDIT
+============================================================
+
+{'sessions': 30, 'observations': 9000, 'adjacent_transitions': 8970, 'abnormal_transitions': 1, 'valid_transitions': 8969, 'max_gap_seconds': 1.5, 'invalid_timestamps': 0}
+
+
+============================================================
+KEY INTERPRETATION GUIDANCE
+============================================================
+
+1. DATASET
+
+The analyzed dataset contains 30 sessions across 15 locations.
+Each count observation represents a five-minute session.
+The Markov dataset contains 9000 observations, with 300
+observations per session.
+
+2. POISSON AND NEGATIVE BINOMIAL
+
+The pooled session-level counts exhibit overdispersion.
+The Poisson model is retained as a baseline reference.
+NB2 accommodates overdispersion, but goodness-of-fit
+diagnostics still indicate limitations.
+
+3. NB2 REGRESSION
+
+The Time + Crowd model is a competitive predictive candidate.
+The Environment model has a slightly lower MAE, but does not
+show a decisive improvement across the common-fold comparison.
+
+4. MARKOV CHAIN
+
+The four-state Markov model describes transitions among Good,
+Fair, Weak and Disconnected states.
+
+The transition matrix is estimated after excluding adjacent
+observations separated by more than 1.5 seconds.
+
+5. ZERO-DISCONNECT PROBABILITY
+
+The Poisson, NB2 and Markov estimates use different model
+structures and event definitions.
+
+Poisson and NB2 estimate zero-event probabilities under
+count-process models.
+
+Markov estimates the probability of avoiding the
+Disconnected state over a state sequence.
+
+These are complementary model-based estimates, not
+interchangeable estimates under identical assumptions.
+
+6. INTERARRIVAL ANALYSIS
+
+Two distinct quantities are retained and clearly labelled.
+
+The legacy sequence-gap diagnostic is the difference between
+event start_seq positions. Its unit is sequence positions,
+not elapsed seconds.
+
+The authoritative elapsed-time analysis uses event timestamps.
+It contains 1,291 valid adjacent-event intervals. One interval
+crossing the 44.627-second abnormal observation gap is excluded.
+The valid timestamp interarrival mean is approximately 6.546548
+seconds and the coefficient of variation is approximately 1.705084.
+The pooled exponential goodness-of-fit test rejects the fitted
+exponential model (KS approximately 0.255798; bootstrap p=0.0002).
+
+Intervals are calculated within sessions; sessions are never joined.
+
+7. CONDITIONAL UNIFORMITY
+
+Failure to reject conditional uniformity does not prove that
+the full homogeneous Poisson process assumptions hold.
+
+Independent increments must not be inferred from this test
+alone.
+
+8. LOCATION ANALYSIS
+
+There are two sessions per location.
+
+Location-level comparisons should be interpreted cautiously
+because the number of sessions per location is limited.
+
+9. LIMITATIONS
+
+There are 30 sessions and 15 locations.
+Some environmental groups are sparse.
+
+Location-level and subgroup comparisons should therefore
+be interpreted cautiously.
+
+Step 21 is a reporting and visualization step.
+No statistical model is refitted and raw data are not modified.
+
+
+============================================================
+MISSING REQUIRED SOURCES
+============================================================
+
+None
+
+
+============================================================
+FINAL STATUS
+============================================================
+
+Checks passed: 88
+Checks failed: 0

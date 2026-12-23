@@ -1,0 +1,11 @@
+﻿metric,value
+Number of sessions,30.0
+Number of locations,15.0
+Total disconnect episodes,1322.0
+Mean disconnects per session,44.06666666666667
+Sample variance,394.6160919540229
+Standard deviation,19.86494631138033
+Fano factor,8.954979393812925
+Minimum disconnect count,2.0
+Maximum disconnect count,71.0
+Total valid ticks,9000.0

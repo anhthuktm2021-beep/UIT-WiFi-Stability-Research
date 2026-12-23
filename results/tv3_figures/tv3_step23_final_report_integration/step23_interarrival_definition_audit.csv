@@ -1,0 +1,4 @@
+﻿measure,definition,n,mean_seconds,mismatches
+disconnect_event_count,Số sự kiện mất kết nối,1322,,
+start_to_start_interarrival,start_seq hiện tại - start_seq trước đó trong cùng session,1292,6.559597523219814,
+previous_end_to_next_start_idle_gap,start_seq hiện tại - end_seq trước đó trong cùng session,1292,5.288699690402477,0.0

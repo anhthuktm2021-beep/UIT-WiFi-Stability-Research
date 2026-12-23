@@ -1,0 +1,274 @@
+===========================================================================
+STEP 20 - FINAL MODEL ASSESSMENT AND STATISTICAL ROBUSTNESS
+===========================================================================
+UIT WIFI STABILITY RESEARCH - TV3
+Version 3.1
+Generated: 2026-12-23 15:24:00
+Project root: C:\Users\DELL\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2
+
+===========================================================================
+1. DATASET OVERVIEW
+===========================================================================
+Sessions: 30
+Locations: 15
+Total disconnect episodes: 1322
+Total Markov observations: 9000
+Nominal collection duration: 300 seconds per session
+Markov observations per session: 300
+SSID scope: UIT Public
+Observation unit for count analysis: one five-minute session
+
+The Markov dataset contains 300 observations per session, corresponding to 299 within-session transitions. The first-to-last timestamp span is approximately 299 seconds.
+
+===========================================================================
+2. POISSON MODEL
+===========================================================================
+Mean count per five-minute session: 44.0667
+Sample variance: 394.6161
+Fano factor: 8.954979
+Mean event rate: approximately 8.8133 events per minute
+
+The observed variance is substantially larger than the mean. This indicates strong overdispersion in pooled session counts.
+
+A single pooled homogeneous Poisson count model is therefore inadequate as a complete description of the observed counts.
+
+===========================================================================
+3. NEGATIVE BINOMIAL MODEL
+===========================================================================
+Baseline NB2 AIC: 280.6913
+Baseline NB2 BIC: 283.4937
+Baseline NB2 alpha: 0.365006
+
+NB2 accounts for overdispersion through the quadratic variance:
+Var(Y) = mu + alpha * mu^2
+
+NB2 improves likelihood-based fit relative to the Poisson baseline. However, the NB2 goodness-of-fit tests were also rejected.
+
+NB2 should be presented as an overdispersion-aware alternative, not as a fully validated final process model.
+
+===========================================================================
+4. MODEL PREDICTION - STEP 14 AND STEP 16
+===========================================================================
+Step 14 - NB2 regression model comparison:
+                     model  n  number_of_parameters  log_likelihood    alpha        AIC        BIC  converged  delta_AIC  delta_BIC
+              NB2_Baseline 30                     2     -138.345669 0.365006 280.691339 283.493734       True   12.56316   5.557173
+            NB2_Time_Crowd 30                     5     -136.237094 0.310201 282.474189 289.480176       True   14.34601  11.543615
+NB2_Time_Crowd_Environment 30                     7     -127.064089 0.153864 268.128179 277.936561       True    0.00000   0.000000
+
+Step 14 - Likelihood ratio tests:
+                                comparison  LR_statistic  df  p_value
+                  Baseline vs Time + Crowd       4.21715   3 0.238950
+Time + Crowd vs Time + Crowd + Environment      18.34601   2 0.000104
+
+Step 16 - LOLO common-fold comparison:
+                     model  common_folds  mean_train_MAE  mean_test_MAE  mean_train_RMSE  mean_test_RMSE  mean_test_log_score  RMSE_generalization_gap
+              NB2_Baseline            14       15.990708      14.395408        19.662351       15.302007            -4.625421                -4.360344
+            NB2_Time_Crowd            14       14.037585      13.707507        17.049887       14.562962            -4.578730                -2.486925
+NB2_Time_Crowd_Environment            14       11.382635      13.655555        13.976411       14.566059            -4.692945                 0.589648
+
+The common-fold comparison evaluates candidate models using the same held-out location folds.
+
+NB2 Time + Crowd is a competitive predictive candidate. The environmental model does not demonstrate decisive predictive improvement.
+
+The environmental model also has limited observations for the Basement category, so its coefficients should be interpreted cautiously.
+
+===========================================================================
+5. GOODNESS-OF-FIT VALIDATION
+===========================================================================
+Step 12 - Parametric bootstrap GOF:
+                Model  Observed_CvM  Bootstrap_p_value  Successful_simulations  Failed_simulations
+              Poisson      1.061471             0.0005                    2000                   0
+Negative Binomial NB2      0.382700             0.0005                    2000                   0
+
+Step 15 - NB2 regression GOF:
+ n  total_events  observed_mean  observed_variance    alpha  observed_gof_statistic  requested_simulations  successful_simulations  failed_simulations  nonconverged_simulations  exceedances  bootstrap_p_value  bootstrap_q025  bootstrap_median  bootstrap_q975  support_max_k
+30          1322      44.066667         394.616092 0.153865                0.209427                   2000                    1997                   0                         3            1           0.001001        0.017993          0.045862        0.134505            250
+
+The goodness-of-fit diagnostics indicate remaining distributional limitations.
+
+The fact that NB2 accounts for overdispersion does not guarantee that its full probability distribution matches the observed data.
+
+===========================================================================
+6. EVENT-TIME VALIDATION
+===========================================================================
+Step 17 - Clustering summary:
+ number_of_sessions  number_of_locations  total_disconnect_events  mean_events_per_session  variance_events_per_session  fano_factor_session_counts  sessions_with_cv_below_1  sessions_with_cv_above_1  sessions_with_fano_below_1  sessions_with_fano_above_1  sessions_runs_p_below_005
+                 30                   15                     1322                44.066667                   394.616092                    8.954979                        26                         2                          28                           2                         25
+
+Step 18 - Exponential interarrival GOF:
+ number_of_sessions  number_of_locations  total_disconnect_events  total_interarrival_observations  overall_mean_interarrival_sec  overall_interarrival_cv  n_interarrival  estimated_mean_gap  estimated_lambda_per_sec  ks_statistic  bootstrap_p_value     gof_interpretation
+                 30                   15                     1322                             1292                       6.559598                 1.700234            1292            6.559598                  0.152448      0.262801             0.0002 Reject Exponential fit
+
+Step 18 is an exploratory diagnostic. The observation window is fixed at 300 seconds, boundary intervals are excluded, and pooled event rates may be heterogeneous.
+
+Step 19 - Conditional uniformity:
+ sessions  locations  total_disconnect_events  sessions_with_valid_test  sessions_rejecting_homogeneous_timing_after_holm  sessions_not_rejecting_after_holm  mean_events_per_5min_session  variance_events_per_5min_session  between_session_fano_factor  location_rate_test_p_value
+       30         15                     1322                        28                                                 0                                 28                     44.066667                        394.616092                     8.954979                    0.786657
+
+No conditional uniformity test was rejected after Holm correction among the 28 sessions with sufficient observations.
+
+This result does not establish independent increments and does not prove that the complete pooled process is homogeneous Poisson.
+
+===========================================================================
+7. MORNING-AFTERNOON AND LOCATION COMPARISON
+===========================================================================
+Morning vs Afternoon:
+ paired_locations  morning_mean_rate  afternoon_mean_rate  mean_rate_difference_morning_minus_afternoon  wilcoxon_statistic  wilcoxon_p_value wilcoxon_zero_method wilcoxon_method  wilcoxon_continuity_correction                                                                                            test_note
+               15              10.32             7.306667                                      3.013333                26.0          0.053474               wilcox          approx                           False Two-sided approximate Wilcoxon signed-rank test; zero_method=wilcox; continuity correction disabled.
+
+Location rate test:
+          test  number_of_locations  statistic  p_value                                           interpretation                                                                          note
+Kruskal-Wallis                   15   9.659126 0.786657 Insufficient evidence of location-level rate differences Exploratory comparison: only two sessions per location; interpret cautiously.
+
+Neither comparison reached statistical significance at the 5% level.
+
+The morning session had a descriptively higher mean disconnect rate than the afternoon session, but the paired Wilcoxon test did not provide sufficient evidence of a statistically significant difference.
+
+Failure to reject the null hypothesis is not proof that the groups have identical event rates.
+
+The tests have limited power because there are only two sessions per location and group sizes are unbalanced.
+
+===========================================================================
+8. PROBABILITY OF ZERO DISCONNECTS
+===========================================================================
+Updated Step 9-10 probability comparison:
+                          Model  Probability_No_Disconnection  CI_95_Lower  CI_95_Upper                           Method
+                        Poisson                  7.279304e-20 1.249469e-22 6.541241e-17   Analytical + Session Bootstrap
+          Negative Binomial NB2                  4.198167e-04 8.444104e-09 9.720568e-03   Analytical + Session Bootstrap
+           Markov unconditional                  1.152462e-34 7.085411e-42 6.345316e-29 Matrix Power + Session Bootstrap
+Markov conditional on Connected                  1.819677e-34 1.222591e-41 9.330721e-29 Matrix Power + Session Bootstrap
+
+Updated Step 9-10 bootstrap summary:
+                          Model  Probability_No_Disconnection  Bootstrap_Mean  CI_95_Lower  CI_95_Upper  Successful_Resamples
+                        Poisson                  7.279304e-20    3.878687e-17 1.249469e-22 6.541241e-17                  2000
+          Negative Binomial NB2                  4.198167e-04    1.391261e-03 8.444104e-09 9.720568e-03                  1998
+           Markov unconditional                  1.152462e-34    2.181618e-28 7.085411e-42 6.345316e-29                  2000
+Markov conditional on Connected                  1.819677e-34    3.430308e-28 1.222591e-41 9.330721e-29                  2000
+
+The three model estimates use different probability definitions and assumptions.
+
+Poisson: probability of zero events in a five-minute count model.
+
+NB2: probability of zero events under an overdispersed negative binomial count model.
+
+Markov: probability of remaining outside the Disconnected state throughout the 300-observation sequence.
+
+The unconditional Markov estimate uses the observed initial-state distribution. The conditional Markov estimate assumes the initial state is Connected.
+
+These values are complementary model-based estimates. They should not be interpreted as interchangeable empirical probabilities.
+
+For very small Markov survival probabilities, exact matrix-power calculations are preferred over ordinary Monte Carlo simulation with a finite number of trajectories.
+
+===========================================================================
+9. MARKOV TRANSITION MATRIX AND TIMESTAMP AUDIT
+===========================================================================
+Step 10 transition matrix:
+  Unnamed: 0     Good     Fair     Weak  Disconnected
+        Good 0.355024 0.331100 0.106220      0.207656
+        Fair 0.254829 0.393759 0.111813      0.239599
+        Weak 0.243070 0.302772 0.206823      0.247335
+Disconnected 0.133272 0.203139 0.066482      0.597107
+
+Step 10 initial distribution:
+       state  initial_probability
+        Good             0.233333
+        Fair             0.233333
+        Weak             0.166667
+Disconnected             0.366667
+
+Maximum accepted timestamp gap: 1.5 seconds
+Abnormal transitions identified: 1
+Valid transitions retained: 8969
+
+The timestamp audit identified one abnormal interval of approximately 44.627 seconds in session L08_PUB_MOR.
+
+The transition spanning this interval was excluded from Markov transition estimation.
+
+The original 300 observations in that session were retained. Only the invalid transition was excluded.
+
+This correction prevents the Markov estimator from treating a long observation gap as an ordinary one-second transition.
+
+===========================================================================
+10. FINAL MODEL ASSESSMENT
+===========================================================================
+1. Markov Chain: use to analyze transitions among Wi-Fi quality states and the probability of avoiding the Disconnected state over a fixed observation horizon.
+
+2. Poisson: retain as a baseline count model and theoretical reference.
+
+3. NB2: use as an overdispersion-aware alternative, while explicitly reporting its goodness-of-fit limitations.
+
+4. Conditional uniformity: report as a conditional event-time diagnostic that was not rejected in eligible sessions.
+
+5. Bootstrap: use session-level bootstrap to quantify uncertainty in model-based estimates.
+
+6. Exact Markov matrix power: use for Markov survival probabilities. Ordinary Monte Carlo with 100,000 simulations is insufficient to estimate probabilities around 10^-34.
+
+Do not conclude that the entire pooled dataset follows a homogeneous Poisson process.
+
+===========================================================================
+11. LIMITATIONS
+===========================================================================
+- Only 30 sessions and 15 locations were observed.
+- Only two sessions were collected per location.
+- Each session contains 300 observations over a nominal five-minute collection window.
+- The first-to-last timestamp span is approximately 299 seconds for 300 observations.
+- Some sessions have very few disconnect events.
+- Location and environment comparisons have limited power.
+- The Basement environment has very few observations.
+- Conditional uniformity does not establish independent increments.
+- Rejected goodness-of-fit tests indicate remaining model distributional limitations.
+- One abnormal 44.627-second timestamp gap was identified in L08_PUB_MOR.
+- The corresponding Markov transition was excluded from transition matrix estimation.
+- Only 8969 of 8970 possible within-session transitions were retained after the timestamp-gap audit.
+- The results represent UIT Public and should not be generalized to other SSIDs without additional data.
+- Model-based probabilities depend on model assumptions and should not be interpreted as direct empirical frequencies.
+
+===========================================================================
+12. DATA CONSISTENCY CHECKS
+===========================================================================
+[PASS] Raw file exists: wifi_disconnect_events.csv: C:\Users\DELL\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\data\processed\wifi_disconnect_events.csv
+[PASS] Raw file exists: wifi_markov_internet.csv: C:\Users\DELL\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\data\processed\wifi_markov_internet.csv
+[PASS] Raw file exists: wifi_poisson_5min.csv: C:\Users\DELL\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\data\processed\wifi_poisson_5min.csv
+[PASS] Markov raw data required columns: Missing: []
+[PASS] Event raw data required columns: Missing: []
+[PASS] Poisson raw data required columns: Missing: []
+[PASS] Expected session count: Actual: 30; expected: 30
+[PASS] Expected location count: Actual: 15; expected: 15
+[PASS] Expected disconnect episode count: Actual: 1322; expected: 1322
+[PASS] Expected Markov observation count: Actual: 9000; expected: 9000
+[PASS] Event and Markov session IDs match: Event-only: []; Markov-only: []
+[PASS] Poisson and Markov session IDs match: Poisson-only: []; Markov-only: []
+[PASS] All sessions have 300 observations: 30/30 sessions have 300 observations
+[PASS] All timestamps are unique within sessions: Duplicate timestamps: 0
+[PASS] Each session has one location: Sessions with one location: 30/30
+[PASS] Expected abnormal timestamp gaps: Actual: 1; expected: 1
+[PASS] Expected valid Markov transitions: Actual: 8969; expected: 8969
+[PASS] Step 10 excluded-transition count matches raw audit: Step 10: 1; raw audit: 1
+[PASS] Abnormal transition session IDs match: Step 10: ['L08_PUB_MOR']; raw audit: ['L08_PUB_MOR']
+[PASS] Step 19 consistency checks: Passed: 7/7
+[PASS] Markov matrix contains finite probabilities: All entries must be finite.
+[PASS] Markov matrix probabilities nonnegative: All entries must be >= 0.
+[PASS] Markov matrix rows sum to one: Row sums: [1.0, 1.0, 1.0, 1.0]
+[PASS] Markov initial distribution sums to one: Initial distribution sum: 1.00000000
+[PASS] Step 10 probability comparison available: 4 rows loaded.
+[PASS] Step 9 bootstrap summary available: 4 rows loaded.
+[PASS] LOLO common-fold model count: Found 3 models: ['NB2_Baseline', 'NB2_Time_Crowd', 'NB2_Time_Crowd_Environment']
+
+Total checks: 27
+Passed checks: 27
+Failed checks: 0
+
+===========================================================================
+13. SOURCE FILE STATUS
+===========================================================================
+All configured source files were found.
+
+No source-file read errors.
+
+===========================================================================
+14. FINAL STATUS
+===========================================================================
+All configured data integrity checks passed.
+All configured source files were loaded successfully.
+
+STEP 20 COMPLETED

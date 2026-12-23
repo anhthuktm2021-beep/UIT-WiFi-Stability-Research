@@ -1,0 +1,28 @@
+﻿check,passed,detail
+Raw file exists: wifi_disconnect_events.csv,True,C:\Users\DELL\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\data\processed\wifi_disconnect_events.csv
+Raw file exists: wifi_markov_internet.csv,True,C:\Users\DELL\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\data\processed\wifi_markov_internet.csv
+Raw file exists: wifi_poisson_5min.csv,True,C:\Users\DELL\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\data\processed\wifi_poisson_5min.csv
+Markov raw data required columns,True,Missing: []
+Event raw data required columns,True,Missing: []
+Poisson raw data required columns,True,Missing: []
+Expected session count,True,Actual: 30; expected: 30
+Expected location count,True,Actual: 15; expected: 15
+Expected disconnect episode count,True,Actual: 1322; expected: 1322
+Expected Markov observation count,True,Actual: 9000; expected: 9000
+Event and Markov session IDs match,True,Event-only: []; Markov-only: []
+Poisson and Markov session IDs match,True,Poisson-only: []; Markov-only: []
+All sessions have 300 observations,True,30/30 sessions have 300 observations
+All timestamps are unique within sessions,True,Duplicate timestamps: 0
+Each session has one location,True,Sessions with one location: 30/30
+Expected abnormal timestamp gaps,True,Actual: 1; expected: 1
+Expected valid Markov transitions,True,Actual: 8969; expected: 8969
+Step 10 excluded-transition count matches raw audit,True,Step 10: 1; raw audit: 1
+Abnormal transition session IDs match,True,Step 10: ['L08_PUB_MOR']; raw audit: ['L08_PUB_MOR']
+Step 19 consistency checks,True,Passed: 7/7
+Markov matrix contains finite probabilities,True,All entries must be finite.
+Markov matrix probabilities nonnegative,True,All entries must be >= 0.
+Markov matrix rows sum to one,True,"Row sums: [1.0, 1.0, 1.0, 1.0]"
+Markov initial distribution sums to one,True,Initial distribution sum: 1.00000000
+Step 10 probability comparison available,True,4 rows loaded.
+Step 9 bootstrap summary available,True,4 rows loaded.
+LOLO common-fold model count,True,"Found 3 models: ['NB2_Baseline', 'NB2_Time_Crowd', 'NB2_Time_Crowd_Environment']"

@@ -1,0 +1,2 @@
+session_id,location_id,time_slot,previous_start_seq,current_start_seq,previous_timestamp,current_timestamp,elapsed_wall_seconds,reason
+L08_PUB_MOR,L08,Morning,272,274,2026-12-10 10:42:02.260,2026-12-10 10:42:47.237,44.977,Interval crosses observation gap
