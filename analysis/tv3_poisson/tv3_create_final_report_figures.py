@@ -8,12 +8,12 @@ import matplotlib.pyplot as plt
 ROOT = Path(__file__).resolve().parents[2]
 
 MATRIX_FILE = (
-    ROOT / "results" / "tv3_step21_report_visuals"
+    ROOT / "results" / "tv3_figures" / "tv3_step21_report_visuals_timestamp_v2"
     / "tables" / "table21_markov_transition_matrix.csv"
 )
 
 TAU_FILE = (
-    ROOT / "results" / "tv3_step22_monte_carlo_30min_v3"
+    ROOT / "results" / "tv3_figures" / "tv3_step22_monte_carlo_30min_v3"
     / "step22_v3_tau_sensitivity.csv"
 )
 

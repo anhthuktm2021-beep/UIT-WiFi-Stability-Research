@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 EVENT_FILE = ROOT / "data" / "processed" / "wifi_disconnect_events.csv"
 MARKOV_FILE = ROOT / "data" / "processed" / "wifi_markov_internet.csv"
 
-OUTPUT_DIR = ROOT / "results" / "tv3_step19_stratified_poisson_timestamp_v2"
+OUTPUT_DIR = ROOT / "results" / "tv3_figures" / "tv3_step19_stratified_poisson_timestamp_v2"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 SESSION_DURATION_NOMINAL = 300

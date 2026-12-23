@@ -18,28 +18,26 @@ from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[2]
 
+RESULTS = ROOT / "results" / "tv3_figures"
 EVENT_FILE = ROOT / "data" / "processed" / "wifi_disconnect_events.csv"
 INTERARRIVAL_FILE = (
-    ROOT
-    / "results"
+    RESULTS
     / "tv3_step17_clustering"
     / "interarrival_timestamp_candidate.csv"
 )
 EXCLUDED_FILE = (
-    ROOT
-    / "results"
+    RESULTS
     / "tv3_step17_clustering"
     / "interarrival_excluded_gaps.csv"
 )
 ABNORMAL_GAPS_FILE = (
-    ROOT
-    / "results"
+    RESULTS
     / "tv3_step17_clustering"
     / "interarrival_abnormal_timestamp_gaps.csv"
 )
 
 # New output directory: do not overwrite historical Step 18 results.
-OUTPUT_DIR = ROOT / "results" / "tv3_step18_exponential_gof_timestamp"
+OUTPUT_DIR = RESULTS / "tv3_step18_exponential_gof_timestamp"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 N_BOOTSTRAP = 5000
@@ -257,6 +255,8 @@ expected_event_pairs = int(
 excluded_count = None
 if EXCLUDED_FILE.exists():
     excluded_df = pd.read_csv(EXCLUDED_FILE)
+    if "session_id" not in excluded_df.columns and "Session" in excluded_df.columns:
+        excluded_df = excluded_df.rename(columns={"Session": "session_id"})
     if "session_id" not in excluded_df.columns:
         raise ValueError("Excluded-gap audit is missing session_id")
     excluded_count = int(len(excluded_df))

@@ -37,7 +37,7 @@ import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[2]
 INPUT_FILE = ROOT / "data" / "processed" / "wifi_markov_internet.csv"
-OUTPUT_DIR = ROOT / "results" / "tv3_step22_monte_carlo_30min_v3"
+OUTPUT_DIR = ROOT / "results" / "tv3_figures" / "tv3_step22_monte_carlo_30min_v3"
 
 STATES = ["Good", "Fair", "Weak", "Disconnected"]
 STATE_TO_INDEX = {state: i for i, state in enumerate(STATES)}

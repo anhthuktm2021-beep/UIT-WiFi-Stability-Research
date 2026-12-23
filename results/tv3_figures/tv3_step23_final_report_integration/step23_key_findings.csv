@@ -8,14 +8,14 @@ Idle gap,Trung bình end-to-start (giây),5.288699690402477,Thời gian từ khi
 Wilcoxon,p-value Sáng so với Chiều,0.0468264654815189,Bác bỏ H0 ở mức 5%.
 Wilcoxon,Thống kê Wilcoxon,25.0,method=approx; zero_method=wilcox; continuity correction=False.
 Exponential GOF,Bootstrap p-value pooled,0.0001999600079984,Trích xuất từ bảng Step 18 tổng thể.
-Exponential GOF,KS statistic pooled,0.2628005174963582,Trích xuất từ bảng Step 18 tổng thể.
+Exponential GOF,KS statistic pooled,0.2557977414634562,Trích xuất từ bảng Step 18 tổng thể.
 Markov Monte Carlo,Thời lượng mô phỏng (giây),1800,1.800 giây = 30 phút.
 Markov Monte Carlo,Số mô phỏng mỗi khu vực/kịch bản,100000,0 lần sống sót không đồng nghĩa xác suất thực bằng 0.
 Markov Monte Carlo,Số khu vực có 0 phiên sống sót,15/15,Dùng xác suất Markov trên thang log10 để biểu diễn các xác suất cực nhỏ.
 Markov Monte Carlo,Khu vực đứng đầu theo ước lượng điểm,L07,Đứng đầu theo ước lượng điểm; khoảng hậu nghiệm có thể chồng lấn nên không khẳng định vượt trội có ý nghĩa.
 Robustness,Thứ tự top 4 ổn định theo tau,True,"{5.0: ['L07', 'L09', 'L04', 'L15'], 20.0: ['L07', 'L09', 'L04', 'L15'], 50.0: ['L07', 'L09', 'L04', 'L15']}"
 Audit,Step 20 checks,27/27,Kết quả audit Step 20.
-Audit,Step 21 checks,88/88,"Recursive inventory: 25 tables, 13 figures; catalog missing 0 figures."
+Audit,Step 21 checks,88/88,"Recursive inventory: 12 tables, 13 figures; catalog missing 0 figures."
 Audit,Step 22 v3 checks,22/22,Kết quả audit Step 22 v3.
 Poisson counts,Trung bình số event/phiên 5 phút,44.06666666666667,Tính từ wifi_poisson_5min.csv.
 Poisson counts,Phương sai số event/phiên 5 phút,394.6160919540229,"Phương sai mẫu, ddof=1."

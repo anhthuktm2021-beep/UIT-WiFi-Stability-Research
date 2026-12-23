@@ -22,7 +22,7 @@ Trung bình tỷ lệ sự kiện mất kết nối là 10.423949 event/phút v�
 
 ## 4. Kiểm định interarrival theo phân phối mũ
 
-Step 18 dùng 1292 khoảng interarrival start-to-start, với trung bình tính lại 6.559598 giây. Bootstrap p-value pooled được ghi nhận là 0.00019996; KS statistic=0.262801. Kết quả kiểm định cần được diễn giải theo đúng giả định mô hình và không đồng nghĩa mọi phiên/khu vực đều có cùng cường độ sự kiện.
+Step 18 dùng 1292 khoảng interarrival start-to-start, với trung bình tính lại 6.559598 giây. Bootstrap p-value pooled được ghi nhận là 0.00019996; KS statistic=0.255798. Kết quả kiểm định cần được diễn giải theo đúng giả định mô hình và không đồng nghĩa mọi phiên/khu vực đều có cùng cường độ sự kiện.
 
 
 
@@ -42,7 +42,7 @@ Khoảng 95% được tạo từ phân phối hậu nghiệm Dirichlet của cá
 
 Step 20: 27/27 checks đạt; Step 21: 88/88 checks đạt; Step 22 v3: 22/22 checks đạt.
 
-Kiểm kê đệ quy Step 21 tìm thấy 40 file tổng cộng, gồm 25 file bảng và 13 file hình. Figure catalog khai báo 13 hình; số hình chưa tìm thấy là 0. Các hình thiếu: không có. Step 23 tạo các hình tổng hợp riêng trong thư mục đầu ra của mình; không ghi đè sản phẩm Step 21.
+Kiểm kê đệ quy Step 21 tìm thấy 27 file tổng cộng, gồm 12 file bảng và 13 file hình. Figure catalog khai báo 13 hình; số hình chưa tìm thấy là 0. Các hình thiếu: không có. Step 23 tạo các hình tổng hợp riêng trong thư mục đầu ra của mình; không ghi đè sản phẩm Step 21.
 
 Mỗi khu vực chỉ có hai phiên đo 5 phút. Kết quả 30 phút là ngoại suy theo giả định Markov đồng nhất theo thời gian và không thay thế phép đo trực tiếp 30 phút. Tiêu chí không có bất kỳ tick Disconnected nào nghiêm ngặt hơn tiêu chí một cuộc gọi trực tuyến thực tế không bị ngắt.
 

@@ -5,8 +5,8 @@ Raw Markov file contains only UIT Public,True,required,SSID values=['UIT Public'
 Step 20 consistency checks all passed,True,required,Total=27; passed=27; failed=0
 Step 21 consistency checks all passed,True,required,Total=88; passed=88; failed=0
 Step 22 v3 consistency checks all passed,True,required,Total=22; passed=22; failed=0
-Step 21 report tables inventoried,True,warning,Found 25 table files.
-Step 21 figure catalog available,True,warning,Catalog=C:\Users\DELL\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\results\tv3_step21_report_visuals_timestamp_v2\tables\step21_figure_catalog.csv; declared figures=13
+Step 21 report tables inventoried,True,warning,Found 12 table files.
+Step 21 figure catalog available,True,warning,Catalog=C:\UIT-WiFi-Stability-Research\results\tv3_figures\tv3_step21_report_visuals_timestamp_v2\tables\step21_figure_catalog.csv; declared figures=13
 Step 21 catalog figures exist,True,warning,Declared=13; actual image files=13; missing=[]
 Event file has required interarrival columns,True,required,Missing=none
 Expected disconnect event count,True,required,Observed=1322; expected=1322

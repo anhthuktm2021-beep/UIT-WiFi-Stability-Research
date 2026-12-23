@@ -24,13 +24,13 @@ import matplotlib.pyplot as plt
 # =====================================================================
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "processed"
-RESULTS = ROOT / "results"
+RESULTS = ROOT / "results" / "tv3_figures"
 
 EVENT_FILE = DATA / "wifi_disconnect_events.csv"
 MARKOV_FILE = DATA / "wifi_markov_internet.csv"
 POISSON_FILE = DATA / "wifi_poisson_5min.csv"
 
-STEP18 = RESULTS / "tv3_step18_exponential_gof"
+STEP18 = RESULTS / "tv3_step18_exponential_gof_timestamp"
 STEP19 = RESULTS / "tv3_step19_stratified_poisson_timestamp_v2"
 STEP20 = RESULTS / "tv3_step20_final_model_selection"
 STEP21 = RESULTS / "tv3_step21_report_visuals_timestamp_v2"

@@ -30,7 +30,7 @@ warnings.filterwarnings("ignore")
 # ============================================================
 
 ROOT = Path(__file__).resolve().parents[2]
-RESULTS = ROOT / "results"
+RESULTS = ROOT / "results" / "tv3_figures"
 DATA = ROOT / "data" / "processed"
 
 OUTPUT = RESULTS / "tv3_step21_report_visuals_timestamp_v2"

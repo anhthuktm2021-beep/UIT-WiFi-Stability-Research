@@ -26,16 +26,3 @@ tables/table21_exponential_gof.csv,table21_exponential_gof.csv,.csv,table,667
 tables/table21_final_key_findings.csv,table21_final_key_findings.csv,.csv,table,2155
 tables/table21_interarrival_observations.csv,table21_interarrival_observations.csv,.csv,table,6703
 tables/table21_interarrival_summary.csv,table21_interarrival_summary.csv,.csv,table,238
-tables/table21_lolo_model_comparison.csv,table21_lolo_model_comparison.csv,.csv,table,308
-tables/table21_markov_initial_distribution.csv,table21_markov_initial_distribution.csv,.csv,table,138
-tables/table21_markov_transition_matrix.csv,table21_markov_transition_matrix.csv,.csv,table,378
-tables/table21_morning_afternoon_comparison.csv,table21_morning_afternoon_comparison.csv,.csv,table,658
-tables/table21_poisson_nb2_gof.csv,table21_poisson_nb2_gof.csv,.csv,table,205
-tables/table21_probability_comparison.csv,table21_probability_comparison.csv,.csv,table,540
-tables/table21_raw_abnormal_transitions.csv,table21_raw_abnormal_transitions.csv,.csv,table,175
-tables/table21_session_timestamp_audit.csv,table21_session_timestamp_audit.csv,.csv,table,972
-tables/table21_stationary_distribution.csv,table21_stationary_distribution.csv,.csv,table,231
-tables/table21_step19_location_analysis.csv,table21_step19_location_analysis.csv,.csv,table,1766
-tables/table21_timestamp_excluded_interarrivals.csv,table21_timestamp_excluded_interarrivals.csv,.csv,table,233
-tables/table21_timestamp_interarrival_observations.csv,table21_timestamp_interarrival_observations.csv,.csv,table,85363
-tables/table21_timestamp_interarrival_summary.csv,table21_timestamp_interarrival_summary.csv,.csv,table,255
