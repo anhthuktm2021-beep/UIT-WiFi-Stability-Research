@@ -1,241 +1,239 @@
-# UIT-WiFi-Stability-Research
+# UIT Wi-Fi Stability Research
 
-**Đề tài:** Mô hình hóa sự chập chờn của Wi-Fi bằng Xích Markov và Quá trình Poisson: Trường hợp các khu vực tại Trường Đại học Công nghệ Thông tin – ĐHQG TP.HCM (UIT)
-**Môn học:** Thống kê và Xác suất chuyên sâu (DS101)
+Nghiên cứu thực nghiệm về độ ổn định Wi-Fi tại các khu vực trong khuôn viên Trường Đại học Công nghệ Thông tin, ĐHQG TP.HCM (UIT). Repository gồm quy trình thu thập và kiểm tra dữ liệu, các tập dữ liệu đã xử lý, mã phân tích, bảng kết quả, biểu đồ và báo cáo nghiên cứu.
 
----
+> **English summary:** This repository contains a small observational study of Wi-Fi connectivity at 15 locations on the UIT campus. It includes Windows-based ping collection scripts, data processing and validation, Markov-chain and event-count analyses, result artifacts, and the Vietnamese research reports.
 
-## 1. Giới thiệu và Mục tiêu nghiên cứu
+## Nghiên cứu này làm gì?
 
-Dự án thu thập dữ liệu độ trễ mạng (RTT) và sự cố mất phản hồi theo từng giây tại 15 vị trí thuộc khuôn viên UIT trên mạng Wi-Fi **`UIT Public`** để trả lời 4 câu hỏi nghiên cứu:
-1. **Xích Markov rời rạc theo thời gian:** Khi mạng đang ở trạng thái tốt, xác suất giây tiếp theo duy trì trạng thái tốt là bao nhiêu? Về dài hạn (phân phối dừng), mạng duy trì trạng thái tốt trong bao nhiêu phần trăm thời gian?
-2. **Quá trình Poisson:** Tốc độ xảy ra sự cố rớt mạng ($\lambda$) trong mỗi cửa sổ 5 phút là bao nhiêu? Các sự cố rớt mạng xảy ra ngẫu nhiên độc lập hay có xu hướng dồn cục theo thời gian?
-3. **Mô phỏng Monte Carlo:** Xác suất tham gia một phiên họp/học trực tuyến kéo dài 30 phút mà không bị gián đoạn kết nối ở từng khu vực là bao nhiêu (kèm khoảng tin cậy Bootstrap)?
-4. **So sánh không gian và khung giờ:** Khu vực nào (trong phòng học, hành lang các tầng, ngoài trời, hầm xe) và khung giờ nào (Sáng so với Chiều) ổn định nhất?
+Thiết bị đo gửi ping định kỳ một giây tới hai đích: gateway nội bộ và một máy chủ Internet công khai. Các phân tích chính sử dụng chuỗi trạng thái từ đích Internet `1.1.1.1` trên SSID `UIT Public`. Dữ liệu được thu tại 15 vị trí, mỗi vị trí có một phiên buổi sáng và một phiên buổi chiều; mỗi phiên có 300 quan sát một giây. Quy mô thiết kế là 30 phiên, 9.000 quan sát Internet và 18.000 bản ghi ping khi tính cả hai đích.
 
----
+Repository khảo sát các câu hỏi sau:
 
-## 2. Cấu trúc thư mục dự án
+- Trạng thái chất lượng kết nối thay đổi như thế nào giữa `Good`, `Fair`, `Weak` và `Disconnected`?
+- Xích Markov bậc một mô tả xác suất chuyển tiếp và phân phối trạng thái dài hạn ra sao?
+- Số episode mất kết nối và khoảng cách thời gian giữa các episode có phù hợp với các mô hình Poisson/phân phối mũ đơn giản không?
+- Kết quả mô tả và dự báo thay đổi thế nào theo địa điểm, buổi đo, hoặc khi loại các phiên có tỷ lệ mất phản hồi cao?
+- Theo mô hình Markov, xác suất không gặp trạng thái `Disconnected` trong một khoảng ngoại suy 30 phút là bao nhiêu?
+
+Đây là nghiên cứu quan sát trong một phạm vi hẹp, không phải phép đo chất lượng toàn mạng UIT hay kiểm định dịch vụ ứng dụng cụ thể. Xem phần [Giới hạn và cách diễn giải](#giới-hạn-và-cách-diễn-giải) trước khi sử dụng các con số.
+
+## Kết quả và báo cáo
+
+Báo cáo chi tiết và các bảng/biểu đồ đã tạo được lưu trong repository:
+
+- [Báo cáo nghiên cứu TV3](docs/Bao_cao_nghien_cuu_WiFi_TV3.md) — tổng hợp kết quả Poisson/NB2, kiểm định interarrival và mô phỏng Markov 30 phút.
+- [Báo cáo Markov TV2 (bundle ZIP)](docs/BAO_CAO_THANH_VIEN_2_MARKOV_bundle.zip) — báo cáo cùng một số bảng và hình Markov.
+- [Quy trình thu thập dữ liệu](docs/DATA_COLLECTION_PROTOCOL.md) — thiết kế lấy mẫu, hai đích ping và quy tắc xử lý khoảng đo bất thường.
+- [Từ điển dữ liệu](docs/DATA_DICTIONARY.md) — mô tả các tập CSV đã xử lý và các cột.
+- [Hướng dẫn ánh xạ địa điểm](docs/LOCATION_GUIDE.md) — mã địa điểm và các lưu ý metadata.
+
+Một số kết quả tổng hợp hiện có trong phiên bản repository này:
+
+- Có 30 phiên đo tại 15 địa điểm, với 1.322 episode mất kết nối Internet.
+- Chuỗi Markov tổng thể có 8.969 chuyển tiếp hợp lệ sau khi loại một chuyển tiếp qua khoảng timestamp bất thường 44,627 giây trong `L08_PUB_MOR`.
+- Tỷ lệ `Good → Good` tổng thể ước lượng khoảng 35,50%; đây là xác suất chuyển trạng thái một bước, không phải tỷ lệ thời gian mạng tốt.
+- Số episode giữa các phiên có overdispersion so với Poisson đồng nhất; kiểm định phân phối mũ pooled cũng không ủng hộ giả định exponential đơn giản.
+- Trong kiểm định ghép cặp theo phiên bản phân tích timestamp hiện tại, tỷ lệ sự kiện buổi sáng cao hơn buổi chiều; kết quả sát ngưỡng 5% và cần diễn giải thận trọng.
+- Kết quả 30 phút là ngoại suy từ các phiên đo 5 phút; xác suất rất nhỏ được trình bày trên thang log để tránh hiểu nhầm rằng không có lần mô phỏng thành công nghĩa là xác suất thực bằng 0.
+
+Các con số trên là tóm tắt định hướng, không thay thế bảng kết quả, phương pháp và cảnh báo trong từng báo cáo. Một số artifact TV2 trong bundle được tạo ở phiên bản trước lần cập nhật audit timestamp; đối chiếu ghi chú và nguồn kết quả trong báo cáo TV3 trước khi ghép các số liệu giữa hai phần.
+
+## Thiết kế đo và quy ước trạng thái
+
+Mỗi phiên gồm 300 tick mục tiêu cách nhau một giây. Tại mỗi tick, collector ghi nhận kết quả ping tới gateway và đích Internet. Các trạng thái được phân loại theo quy tắc:
+
+| Trạng thái | Quy tắc |
+|---|---|
+| `Good` | Có phản hồi và RTT nhỏ hơn 50 ms |
+| `Fair` | Có phản hồi và RTT từ 50 đến 100 ms, bao gồm hai ngưỡng |
+| `Weak` | Có phản hồi và RTT lớn hơn 100 ms |
+| `Disconnected` | Ping timeout/mất gói |
+
+Một *episode mất kết nối* là một hay nhiều tick `Disconnected` liên tiếp; số episode vì vậy khác với tổng số tick mất gói. Phân tích Markov, Poisson và interarrival không nhất thiết dùng cùng một đơn vị quan sát.
+
+Các vị trí được chia thành ba nhóm đo, năm vị trí mỗi nhóm:
+
+| Mã | Khu vực | Môi trường |
+|---|---|---|
+| `L01`–`L05` | Phòng học, sảnh và hành lang các tầng tòa B; ghế đá cạnh tòa C | Indoor/Outdoor |
+| `L06`–`L10` | Tòa C, Hội trường A, Thư viện A và các tầng tòa E | Chủ yếu Indoor |
+| `L11`–`L15` | Đường đi căn tin, sân trường, hầm xe tòa B và các hành lang | Outdoor/Basement/Indoor |
+
+Tên và metadata đầy đủ từng điểm được duy trì trong [`config/locations.csv`](config/locations.csv); kế hoạch 30 phiên nằm tại [`config/collection_plan.csv`](config/collection_plan.csv).
+
+## Cấu trúc repository
 
 ```text
-UIT-WiFi-Stability-Research/
+.
+├── analysis/
+│   ├── descriptive_statistics.py       # Thống kê mô tả
+│   ├── visualization.py                 # Biểu đồ tổng quan
+│   ├── tv2_markov/                      # Ma trận, validation, độ nhạy, kiểm định bậc
+│   └── tv3_poisson/                     # Poisson/NB2, interarrival và dự báo 30 phút
 ├── config/
-│   ├── locations.csv               # Danh sách 15 vị trí đo và người phụ trách
-│   └── collection_plan.csv         # Kế hoạch chi tiết 30 phiên đo chuẩn hóa
-├── scripts/
-│   ├── wifi_collector.py           # Script chính thu thập dữ liệu Ping mỗi giây (5 phút/phiên)
-│   ├── data_validator.py           # Script kiểm tra tính hợp lệ của file CSV thô
-│   └── data_cleaning.py            # Script làm sạch và chuẩn hóa dữ liệu
+│   ├── locations.csv                    # Danh mục và metadata địa điểm
+│   └── collection_plan.csv              # Danh mục phiên và trạng thái thu thập
 ├── data/
-│   ├── raw/                        # Dữ liệu thô từng phiên (tự động tạo member_1, 2, 3)
-│   ├── processed/                  # Dữ liệu sạch dùng cho Markov và Poisson
-│   └── metadata/
-│       └── session_log.csv         # Nhật ký tổng hợp toàn bộ các phiên đã đo
-├── docs/
-│   └── DATA_COLLECTION_PROTOCOL.md # Tài liệu quy chuẩn thu thập dữ liệu
-├── analysis/                       # Code phân tích thống kê, Markov, Poisson, Monte Carlo
-├── results/                        # Biểu đồ và bảng kết quả xuất ra
-├── .gitignore                      # Cấu hình chặn đẩy file dữ liệu thô nặng lên GitHub
-├── requirements.txt                # Danh sách thư viện Python cho phần phân tích
-└── README.md                       # Tài liệu hướng dẫn sử dụng (file này)
+│   ├── raw/                             # Bản ghi ping gốc theo phiên
+│   ├── processed/                       # CSV chuẩn hóa/đầu vào phân tích
+│   └── metadata/                        # Nhật ký và báo cáo kiểm tra dữ liệu
+├── docs/                                # Báo cáo, protocol, data dictionary
+├── results/
+│   ├── tv2_kq/                           # Bảng/hình phân tích Markov
+│   ├── tv3_step*/                       # Đầu ra các bước phân tích TV3
+│   └── tv3_figures/                      # Một số hình tổng hợp
+├── scripts/
+│   ├── wifi_collector.py                # Thu thập ping trên Windows
+│   ├── data_validator.py                # Kiểm tra CSV thu thập
+│   └── data_cleaning.py                 # Chuẩn hóa và tạo tập dữ liệu phân tích
+└── requirements.txt
 ```
 
----
+Tên đầu ra và một số thư mục kết quả có thể thay đổi theo phiên bản phân tích; nếu chạy lại script, hãy ưu tiên tham số và đường dẫn mặc định trong chính script hoặc README chuyên biệt của pipeline.
 
-## 3. Hướng dẫn tải code và cập nhật từ GitHub
+## Bắt đầu: cài môi trường phân tích
 
-### 3.1. Yêu cầu môi trường
-* **Hệ điều hành:** Windows 10 hoặc Windows 11 (script sử dụng lệnh `netsh`, `route` và `ping` chuẩn của Windows).
-* **Python:** Phiên bản 3.10 trở lên. Script thu thập dữ liệu (`wifi_collector.py`) chỉ dùng thư viện chuẩn có sẵn của Python, **không cần cài đặt thêm thư viện ngoài** để bắt đầu đo.
-* **Git:** Đã cài đặt Git trên máy tính.
+Các lệnh phân tích chạy từ thư mục gốc repository. Python 3.10 trở lên được khuyến nghị. Cài các thư viện trong `requirements.txt` trong một môi trường ảo:
 
-### 3.2. Dành cho Vy (`TV2`) và Châu (`TV3`) tải dự án lần đầu (`git clone`)
-1. Mở **Visual Studio Code** (hoặc mở **Command Prompt / PowerShell**).
-2. Nhấn tổ hợp phím `` Ctrl + ` `` (hoặc chọn menu **Terminal -> New Terminal**) để mở cửa sổ dòng lệnh.
-3. Di chuyển đến ổ đĩa muốn lưu dự án (ví dụ ổ `D:`) và chạy lệnh sao chép repository về máy:
-   ```bash
-   cd /d D:\
-   git clone https://github.com/anhthuktm2021-beep/UIT-WiFi-Stability-Research.git
-   ```
-4. Di chuyển vào bên trong thư mục dự án vừa tải về:
-   ```bash
-   cd UIT-WiFi-Stability-Research
-   ```
-5. Mở thư mục này trên VS Code bằng lệnh:
-   ```bash
-   code .
-   ```
+### Windows PowerShell
 
-### 3.3. Cập nhật phiên bản code mới nhất trước khi đi đo (`git pull`)
-Mỗi khi Thư (`TV1`) cập nhật script hoặc file cấu hình mới trên GitHub, cả nhóm đồng bộ về máy trước khi chạy đo bằng hai lệnh sau trong Terminal của VS Code:
-```bash
-git status
-git pull origin main
-```
-*Lưu ý:* Nếu máy báo xung đột do bạn có chỉnh sửa nháp file nào đó trong thư mục code, chạy `git checkout -- .` rồi chạy lại `git pull origin main`.
-
----
-
-## 4. Phân công 15 địa điểm và Định mức thu thập dữ liệu
-
-### 4.1. Phân công thành viên và Danh sách 15 vị trí khảo sát
-* **TV1 – Thư:** Phụ trách Dữ liệu, tiền xử lý, thống kê mô tả và đo 5 vị trí (`L01` – `L05`).
-* **TV2 – Vy:** Phụ trách Mô hình Xích Markov và đo 5 vị trí (`L06` – `L10`).
-* **TV3 – Châu:** Phụ trách Mô hình Poisson, Monte Carlo và đo 5 vị trí (`L11` – `L15`).
-
-| Mã vị trí | Tên khu vực | Tòa / Vị trí cụ thể | Môi trường | Phụ trách |
-| :--- | :--- | :--- | :--- | :--- |
-| **L01** | Phòng học tầng 2 tòa B | Bên trong phòng học tầng 2 tòa B | Indoor | **TV1 (Thư)** |
-| **L02** | Ghế đá cạnh tòa C | Dãy bàn ghế đá cạnh tòa C | Outdoor | **TV1 (Thư)** |
-| **L03** | Tòa B Tầng 1 | Sảnh tầng 1 tòa B | Indoor | **TV1 (Thư)** |
-| **L04** | Tòa B Tầng 4 | Hành lang tầng 4 tòa B | Indoor | **TV1 (Thư)** |
-| **L05** | Tòa B Tầng 8 | Hành lang tầng 8 tòa B | Indoor | **TV1 (Thư)** |
-| **L06** | Tòa C Tầng 2 | Hành lang khu học tập tầng 2 tòa C | Indoor | **TV2 (Vy)** |
-| **L07** | Hội trường A | Hội trường tầng 3 tòa A | Indoor | **TV2 (Vy)** |
-| **L08** | Thư viện A | Khu tự học thư viện tòa A | Indoor | **TV2 (Vy)** |
-| **L09** | Tòa E Tầng 10 | Hành lang tầng 10 tòa E | Indoor | **TV2 (Vy)** |
-| **L10** | Tòa E Tầng 9 | Hành lang tầng 9 tòa E | Indoor | **TV2 (Vy)** |
-| **L11** | Đường đi căn tin | Đường đi tới Nhà phục vụ sinh viên (căn tin) | Outdoor | **TV3 (Châu)** |
-| **L12** | Sân trường UIT | Trước chữ *Welcome to UIT* | Outdoor | **TV3 (Châu)** |
-| **L13** | Hầm xe tòa B | Khu vực trung tâm hầm xe tòa B | Basement | **TV3 (Châu)** |
-| **L14** | Tòa B Tầng 2 | Hành lang tầng 2 tòa B | Indoor | **TV3 (Châu)** |
-| **L15** | Tòa C Tầng 1 | Hành lang tầng 1 tòa C | Indoor | **TV3 (Châu)** |
-
-### 4.2. Định mức phiên đo cho mỗi vị trí
-Tại mỗi địa điểm, thành viên phụ trách đo đủ **2 phiên** trên mạng **`UIT Public`** (mỗi phiên kéo dài **5 phút = 300 giây**):
-* **2 khung giờ:**
-  * `MOR` (Morning): `08:00 – 10:00`
-  * `AFT` (Afternoon): `15:00 – 17:00`
-* **Tổng khối lượng:** Mỗi thành viên thực hiện **10 phiên** (50 phút đo/người, tổng toàn nhóm = **30 phiên**). Toàn bộ mã phiên đã được định nghĩa sẵn trong file `config/collection_plan.csv`.
-
----
-
-## 5. Quy trình chạy script thu thập dữ liệu
-
-### 5.1. Checklist bắt buộc trước khi bấm chạy
-1. **Giữ cố định vị trí:** Ngồi/đặt laptop tại cùng một vị trí đại diện của khu vực trong suốt 5 phút, không vừa đi vừa đo.
-2. **Kiểm tra nguồn điện:** Tắt chế độ tiết kiệm pin (Battery Saver) để Windows không tự giảm công suất card Wi-Fi.
-3. **Tắt tác vụ gây nhiễu:** Tắt VPN (Warp 1.1.1.1, NordVPN...), không tải file lớn hay xem video 4K trong lúc đang đo.
-4. **Kết nối đúng mạng:** Kết nối laptop vào đúng Wi-Fi **`UIT Public`**.
-
-### 5.2. Bước 1: Chạy thử nghiệm 30 giây (`--test`) để kiểm tra máy
-Trước khi đo chính thức lần đầu trên laptop cá nhân, chạy lệnh thử 30 giây với cờ `--test` (dữ liệu test sẽ lưu riêng vào thư mục `data/test/` để dễ xóa):
-```bash
-python scripts/wifi_collector.py --session L01_PUB_MOR --crowd Medium --duration 30 --test
-```
-Kiểm tra màn hình Terminal:
-* Dòng `WIFI THUC TE` hiển thị đúng `UIT Public`.
-* Chạy xong, xóa thư mục `data/test/` trong VS Code trước khi bắt đầu đo thật.
-
-### 5.3. Bước 2: Chạy thu thập dữ liệu chính thức (5 phút = 300 giây)
-
-**Cú pháp lệnh chuẩn:**
-```bash
-python scripts/wifi_collector.py --session <MA_PHIEN> --crowd <MAT_DO> --note "<GHI_CHU>"
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-**Giải thích các tham số:**
-* `--session`: Mã phiên lấy chính xác từ cột `session_id` trong `config/collection_plan.csv` (ví dụ: `L01_PUB_MOR`, `L08_PUB_AFT`, `L13_PUB_AFT`).
-* `--crowd`: Mức độ đông người quan sát thực tế tại vị trí đo, chỉ nhận 1 trong 3 giá trị:
-  * `Low`: Vắng người (dưới 10 người xung quanh).
-  * `Medium`: Mật độ vừa phải (10 – 30 người).
-  * `High`: Đông đúc (trên 30 người, giờ tan tầm hoặc đang có sự kiện).
-* `--note`: *(Tùy chọn)* Ghi chú ngắn không dấu về tình trạng thực tế (ví dụ: `"Ngoi ban giua phong hoc"`, `"Gan loi len xuong ham"`).
-* `--duration`: Mặc định là `300` (5 phút), **không cần nhập** khi đo chính thức.
-
-**Ví dụ lệnh chạy thực tế cho từng thành viên:**
-* **Thư (`TV1`)** đo bên trong phòng học tầng 2 tòa B (`L01`), buổi sáng, vắng người:
-  ```bash
-  python scripts/wifi_collector.py --session L01_PUB_MOR --crowd Low --note "Ben trong phong hoc tang 2 toa B"
-  ```
-* **Vy (`TV2`)** đo tại Thư viện A (`L08`), buổi chiều, đông người:
-  ```bash
-  python scripts/wifi_collector.py --session L08_PUB_AFT --crowd High --note "Khu tu hoc giua thu vien"
-  ```
-* **Châu (`TV3`)** đo tại Hầm xe tòa B (`L13`), buổi chiều, ít người:
-  ```bash
-  python scripts/wifi_collector.py --session L13_PUB_AFT --crowd Low --note "Trung tam ham B"
-  ```
-
-### 5.4. Quy tắc xử lý khi gặp vùng mất sóng hoặc yếu sóng
-Tuyệt đối **không chạy đo 5 phút khi laptop chưa kết nối được vào `UIT Public`**. Script `wifi_collector.py` sẽ tự động kiểm tra sóng và bắn thử 3 gói tin trước khi đo:
-1. **Vùng chết sóng (không hiện Wi-Fi `UIT Public` hoặc 0/3 gói ping thử ra Internet thành công):**
-   * Di chuyển laptop trong bán kính **5–10 mét** ra gần hành lang trung tâm, sảnh thang máy hoặc phía dưới cục phát Wi-Fi (Access Point) sao cho cường độ sóng (`Signal`) đạt từ **40%** trở lên rồi tiến hành đo.
-   * Nếu toàn bộ khu vực đó đều mất sóng hoàn toàn, chọn phím **`1`** trên menu cảnh báo để hệ thống tự động đánh dấu phiên đó là **`Unavailable`** trong `config/collection_plan.csv`.
-2. **Đang đo giữa chừng thì bị rớt mạng:**
-   * Giữ nguyên laptop và để script chạy đủ 300 giây. Các lần mất kết nối và tự kết nối lại giữa phiên là dữ liệu hợp lệ của đề tài.
-
----
-
-## 6. Lưu trữ và Bàn giao dữ liệu qua Google Drive
-
-1. **Vị trí file tự động lưu trên máy cá nhân sau mỗi phiên:**
-   * **File dữ liệu từng giây:**
-     * **Thư (`TV1`):** `data/raw/member_1/<MA_PHIEN>_<NGAY_GIO>.csv`
-     * **Vy (`TV2`):** `data/raw/member_2/<MA_PHIEN>_<NGAY_GIO>.csv`
-     * **Châu (`TV3`):** `data/raw/member_3/<MA_PHIEN>_<NGAY_GIO>.csv`
-   * **File nhật ký phiên đo:** Tự động ghi thêm 1 dòng tóm tắt vào `data/metadata/session_log.csv`.
-2. **Quy tắc bảo toàn dữ liệu:**
-   * Tuyệt đối **không mở file CSV thô bằng Excel rồi bấm Save** (Excel tự đổi định dạng cột `timestamp` làm hỏng dữ liệu thời gian). Chỉ xem file bằng VS Code hoặc Notepad.
-   * Mỗi file đo đủ 5 phút sẽ có **601 dòng** (1 dòng tiêu đề + 300 giây $\times$ 2 đích đo).
-3. **Cách tải dữ liệu lên Google Drive chung của nhóm:**
-   * Link Google Drive lưu trữ dữ liệu: `<DÁN_LINK_GOOGLE_DRIVE_CỦA_NHÓM_VÀO_ĐÂY>`
-   * Cuối mỗi ngày đo, các thành viên tải toàn bộ file trong thư mục `member_X` và file `data/metadata/session_log.csv` vào đúng thư mục cá nhân trên Drive:
-     * **Thư (`TV1`):** Tải lên thư mục **`Thư_data`**
-     * **Vy (`TV2`):** Tải lên thư mục **`Vy_Data`**
-     * **Châu (`TV3`):** Tải lên thư mục **`Châu_data`**
-
----
-
-## 7. Từ điển dữ liệu và Quy ước mô hình hóa
-
-### 7.1. Ý nghĩa các cột trong file CSV thô
-| Tên cột | Mô tả | Ví dụ |
-| :--- | :--- | :--- |
-| `timestamp` | Thời điểm gửi gói tin (chính xác đến mili-giây) | `2026-12-10 08:25:57.360` |
-| `session_id` | Mã phiên đo chuẩn hóa | `L08_PUB_MOR` |
-| `device_id` | Tên máy tính thực hiện đo (dùng kiểm soát sai số thiết bị) | `DESKTOP-66IT6JT` |
-| `location_id` | Mã địa điểm (`L01` – `L15`) | `L08` |
-| `crowd_level` | Mật độ người tại thời điểm đo (`Low`, `Medium`, `High`) | `Medium` |
-| `planned_ssid` / `detected_ssid` | Tên mạng theo kế hoạch và tên mạng thực tế laptop đang kết nối | `UIT Public` |
-| `target` | Đích kiểm tra (`Gateway` hoặc `Internet`) | `Internet` |
-| `sequence` | Số thứ tự giây trong phiên (`1` đến `300`) | `26` |
-| `latency_ms` | Độ trễ phản hồi tính bằng mili-giây (để trống nếu Timeout) | `57.0` |
-| `packet_loss` | Cờ mất gói (`0`: nhận phản hồi, `1`: Timeout) | `0` |
-| `status` | Trạng thái mạng phân loại tự động | `Fair` |
-
-### 7.2. Quy định phân loại trạng thái (Xích Markov)
-* `Good`: `latency_ms < 50 ms`
-* `Fair`: `50 ms <= latency_ms <= 100 ms`
-* `Weak`: `latency_ms > 100 ms`
-* `Disconnected`: Không nhận được phản hồi (`packet_loss == 1`)
-
-### 7.3. Quy định đếm sự cố mất kết nối (Quá trình Poisson)
-* Mỗi phiên đo 5 phút (300 giây) tương ứng với **1 cửa sổ quan sát 5 phút** trong file `data/processed/wifi_poisson_5min.csv`.
-* Một chuỗi nhiều giây `Disconnected` liên tiếp được tính là **1 sự kiện mất kết nối duy nhất**, không đếm thành nhiều lần riêng lẻ.
-
-### 7.4. Lưu ý kỹ thuật quan trọng (Dành cho Vy và Châu)
-* **Bắt buộc lọc `target == "Internet"` (`1.1.1.1`) khi chạy mô hình:** Qua kiểm thử thực tế tại UIT, địa chỉ `Gateway` nội bộ (`10.45.0.1`) có cơ chế giới hạn tốc độ phản hồi ICMP nên thường xuyên báo Timeout ngay cả khi mạng vẫn truy cập Internet bình thường. Do đó, chuỗi `Internet` (`1.1.1.1`) phản ánh chính xác trải nghiệm kết nối thực tế và được dùng làm biến đầu vào chính cho cả Xích Markov lẫn Quá trình Poisson.
-
-## 8. Cài đặt và chạy lại phân tích
-
-### 8.1. Cài thư viện
+### macOS/Linux
 
 ```bash
-pip install -r requirements.txt
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-### 8.2. Chạy thống kê mô tả và biểu đồ (TV1)
+Để tải mã nguồn:
+
+```bash
+git clone https://github.com/anhthuktm2021-beep/UIT-WiFi-Stability-Research.git
+cd UIT-WiFi-Stability-Research
+```
+
+Không chạy lệnh xóa/thay thế toàn bộ file cục bộ để giải quyết xung đột Git. Nếu có sửa đổi chưa commit, hãy lưu hoặc tạo bản sao trước khi đồng bộ để tránh mất công việc.
+
+## Chạy phân tích
+
+### 1. Tiền xử lý dữ liệu
+
+Sau khi có dữ liệu gốc trong `data/raw/`, chạy kiểm tra và làm sạch:
+
+```bash
+python scripts/data_validator.py
+python scripts/data_cleaning.py
+```
+
+Các tập dữ liệu chuẩn hóa được tạo dưới `data/processed/`. Quy tắc kiểm tra và cách xử lý khoảng trống timestamp được mô tả trong protocol và các script tương ứng. Chạy từ root để các đường dẫn tương đối trong dự án được phân giải nhất quán.
+
+### 2. Thống kê mô tả
 
 ```bash
 python analysis/descriptive_statistics.py
 python analysis/visualization.py
 ```
 
-Kết quả xuất ra: `results/tv1_descriptive/` (8 CSV + 5 PNG).
+### 3. Phân tích Markov (TV2)
 
-### 8.3. Chạy mô hình Markov, Poisson/NB2 và mô phỏng 30 phút (TV3)
+```bash
+python analysis/tv2_markov/markov_analysis.py
+python analysis/tv2_markov/markov_validation_v2.py
+python analysis/tv2_markov/audit_incomplete_groups.py
+python analysis/tv2_markov/sensitivity_analysis.py
+python analysis/tv2_markov/markov_order_test.py --bootstrap 1999
+python analysis/tv2_markov/plot_markov_results.py
+```
 
-Các script từ `tv3_step18` đến `tv3_step23` nằm trong `analysis/tv3_poisson/`.
+Đầu ra mặc định được lưu dưới `results/tv2_kq/`. Kiểm định bậc một/bậc hai tốn thời gian hơn các bước còn lại vì thực hiện parametric bootstrap. Để xem tùy chọn chính xác của từng script:
 
-Chi tiết xem tại `analysis/tv3_poisson/README.md` và `docs/Bao_cao_nghien_cuu_WiFi_TV3.md`.
+```bash
+python analysis/tv2_markov/markov_analysis.py --help
+python analysis/tv2_markov/markov_order_test.py --help
+```
+
+### 4. Phân tích Poisson/NB2 và dự báo (TV3)
+
+TV3 có hướng dẫn pipeline và thứ tự chạy riêng tại [`analysis/tv3_poisson/README.md`](analysis/tv3_poisson/README.md). Các bước tổng thể gồm kiểm định interarrival theo timestamp, phân tích Poisson phân tầng, so sánh Poisson/NB2, tạo bảng/hình, mô phỏng Markov 30 phút và tích hợp kiểm tra nhất quán.
+
+Ví dụ chạy pipeline theo hướng dẫn chuyên biệt:
+
+```bash
+python analysis/tv3_poisson/tv3_step18_exponential_gof.py
+python analysis/tv3_poisson/tv3_step19_stratified_poisson_timestamp_v2.py
+python analysis/tv3_poisson/tv3_step20_final_model_selection_timestamp_v2.py
+python analysis/tv3_poisson/tv3_step21_report_visuals_timestamp_v2.py
+python analysis/tv3_poisson/tv3_step22_monte_carlo_30min_v3.py
+python analysis/tv3_poisson/tv3_step23_final_report_integration.py
+```
+
+Các script có thể phụ thuộc đầu ra được tạo ở bước trước; nên chạy theo thứ tự và xem README TV3 nếu đầu vào trung gian chưa có.
+
+## Thu thập dữ liệu mới
+
+`scripts/wifi_collector.py` sử dụng tiện ích mạng của Windows (`netsh`, `route`, `ping`) và không phải collector đa nền tảng. Thu thập dữ liệu mới cần máy Windows đã kết nối mạng được cấp phép đo, cùng địa chỉ gateway phù hợp tại nơi đo. Lệnh minh họa:
+
+```powershell
+python scripts/wifi_collector.py --session L01_PUB_MOR --crowd Medium --duration 30 --test
+python scripts/wifi_collector.py --session L01_PUB_MOR --crowd Low --note "Vi tri do mo ta ngan gon"
+```
+
+Phiên chính thức mặc định là 300 giây; `--duration 30 --test` chỉ dùng để kiểm tra collector. Dùng mã phiên có trong `config/collection_plan.csv`, giữ thiết bị cố định tại vị trí đo, ghi đúng SSID/điều kiện đo và không chỉnh sửa rồi lưu lại CSV gốc bằng bảng tính. Xem [`docs/DATA_COLLECTION_PROTOCOL.md`](docs/DATA_COLLECTION_PROTOCOL.md) trước khi tổ chức đo. Không chạy collector ở nơi không được phép hoặc khi chưa có quyền truy cập mạng.
+
+## Dữ liệu, quyền riêng tư và tái lập
+
+- Dữ liệu thô và dữ liệu đã xử lý trong các thư mục `data/` là đầu vào nghiên cứu. Nội dung thực tế có trong một checkout phụ thuộc vào phiên bản repository và chính sách công bố; không giả định clone mới luôn chứa toàn bộ dữ liệu.
+- `.gitignore` được cấu hình để ngăn các file dữ liệu raw, processed và metadata mới bị thêm nhầm. Một số file đã được commit trước đó vẫn có thể hiện diện trong lịch sử/repository. Hãy xem `git status` và kiểm tra nội dung trước khi công bố dữ liệu mới.
+- Không đưa thông tin cá nhân, thông tin định danh thiết bị không cần thiết, thông tin đăng nhập, hoặc dữ liệu mạng nhạy cảm vào commit. Trước khi thêm dữ liệu, xác nhận quyền chia sẻ và ẩn danh phù hợp.
+- Các CSV/PNG trong `results/` là artifact đã xuất tại thời điểm chạy, không tự động cập nhật khi mã hoặc dữ liệu thay đổi. Lưu lại phiên bản mã, đầu vào, seed và lệnh chạy nếu cần tái lập chính xác.
+- Các kết quả bootstrap/Monte Carlo có thể phụ thuộc seed, số lần lặp và phiên bản thư viện. Lưu cấu hình chạy cạnh kết quả khi thực hiện phân tích mới.
+
+## Giới hạn và cách diễn giải
+
+1. **Phạm vi nhỏ:** dữ liệu gồm 15 vị trí, hai phiên 5 phút mỗi vị trí, thu trong một số ngày và khung giờ cụ thể. Không đại diện cho mọi ngày, mọi tải mạng hay mọi thiết bị tại UIT.
+2. **Ping không phải trải nghiệm ứng dụng:** timeout tới `1.1.1.1` có thể liên quan đến phản hồi ICMP hoặc đường truyền Internet; không tự động chứng minh thiết bị mất kết nối Wi-Fi hay cuộc gọi/video bị ngắt. Gateway và Internet là hai đích khác nhau.
+3. **Ngưỡng trạng thái là quy ước:** ranh giới RTT `Good`/`Fair`/`Weak` được chọn cho nghiên cứu này. Kết quả có thể thay đổi nếu thay đổi cách phân loại.
+4. **Poisson và exponential cần giả định:** overdispersion, khác biệt giữa phiên và kiểm định goodness-of-fit cho thấy các mô hình đơn giản không nên được xem là mô tả đầy đủ cơ chế phát sinh sự kiện.
+5. **Markov là mô hình hóa:** ma trận chuyển tiếp và phân phối dừng được ước lượng từ dữ liệu hữu hạn. Nhóm có mẫu thiếu chuyển tiếp ở một số trạng thái; các hàng đó cần được giữ là chưa ước lượng thay vì tự gán xác suất.
+6. **Ngoại suy 30 phút không phải phép đo trực tiếp:** kết quả từ chuỗi đo 5 phút phụ thuộc giả định trạng thái/chuyển tiếp tiếp tục ổn định trong khoảng dài hơn. “Không có tick `Disconnected` nào” cũng là tiêu chí nghiêm ngặt hơn nhiều trải nghiệm ứng dụng thực tế.
+7. **Khoảng timestamp bất thường:** trong phiên `L08_PUB_MOR`, một khoảng 44,627 giây giữa hai quan sát liên tiếp không được xem như một chuyển tiếp một giây trong các phân tích liên quan. Dữ liệu nguồn được giữ lại; chỉ chuyển tiếp qua khoảng này bị loại khỏi ước lượng phù hợp.
+
+Các phát hiện nên được diễn giải như kết quả mô hình trên bộ dữ liệu và quy trình cụ thể này, không như bảo đảm chất lượng mạng tại một địa điểm hay khuyến nghị SLA.
+
+## Thử nghiệm
+
+Các kiểm tra đơn vị cho phân tích Markov có thể chạy bằng thư viện `unittest` tích hợp sẵn:
+
+```bash
+python -m unittest discover -s analysis/tv2_markov -p "test_*.py" -v
+```
+
+Một bài kiểm tra tập trung xác minh rằng chuyển tiếp qua khoảng timestamp bất thường bị loại khỏi ma trận. Các kiểm tra tính nhất quán của kết quả TV3 được tạo trong các bước tích hợp; xem `step23_consistency_checks.csv` trong thư mục kết quả tương ứng nếu artifact có trong checkout.
+
+## Đóng góp và sử dụng
+
+Đóng góp về tài liệu, kiểm tra dữ liệu và phân tích có thể thực hiện qua pull request. Khi thay đổi phương pháp hoặc dữ liệu, vui lòng:
+
+1. Nêu rõ câu hỏi nghiên cứu và phạm vi thay đổi.
+2. Giữ nguyên dữ liệu gốc; mô tả mọi lọc, loại trừ, hiệu chỉnh metadata và lý do.
+3. Cập nhật các báo cáo/từ điển liên quan và chạy kiểm tra tương ứng.
+4. Không công bố dữ liệu mới nếu chưa xác nhận quyền chia sẻ và vấn đề riêng tư.
+
+Repository không có tệp giấy phép phần mềm ở root tại thời điểm viết README này. Việc nhìn thấy mã hoặc dữ liệu công khai không tự động cấp quyền tái sử dụng; hãy xác nhận giấy phép/quyền sử dụng với chủ sở hữu trước khi phân phối lại.
+
+## Tài liệu tham khảo trong repository
+
+- [`docs/DATA_COLLECTION_PROTOCOL.md`](docs/DATA_COLLECTION_PROTOCOL.md)
+- [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIONARY.md)
+- [`docs/LOCATION_GUIDE.md`](docs/LOCATION_GUIDE.md)
+- [`docs/Bao_cao_nghien_cuu_WiFi_TV3.md`](docs/Bao_cao_nghien_cuu_WiFi_TV3.md)
+- [`analysis/tv3_poisson/README.md`](analysis/tv3_poisson/README.md)

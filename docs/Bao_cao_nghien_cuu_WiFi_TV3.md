@@ -355,13 +355,15 @@ Với dữ liệu `UIT Public` gồm 30 phiên đo tại 15 khu vực (9.000 qua
 
 ## PHỤ LỤC B. NGUỒN KẾT QUẢ NỘI BỘ
 
+**Ghi chú phiên bản:** Các kết quả kiểm định timestamp và so sánh thời điểm/khu vực trong Chương 6 lấy từ các đầu ra Step 18 timestamp, Step 19 timestamp v2 và Step 23. Một số thống kê trong bản tổng kết Step 20 còn thuộc phiên bản phân tích trước, nên không dùng các số liệu đó để thay thế kết quả đã cập nhật trong báo cáo này.
+
 | Nguồn | Nội dung sử dụng |
 | :--- | :--- |
 | `data/processed/wifi_markov_internet.csv` | 9.000 quan sát trạng thái theo giây; nguồn Markov |
 | `data/processed/wifi_disconnect_events.csv` | 1.322 episode; `start_seq`, `end_seq` và audit interarrival |
 | `data/processed/wifi_poisson_5min.csv` | Số episode trong 30 phiên 5 phút |
-| `results/tv3_step18_exponential_gof/` | Kiểm định Exponential pooled/theo phiên/theo khu vực |
-| `results/tv3_step19_stratified_poisson/` | So sánh thời điểm, khu vực, conditional uniformity |
+| `results/tv3_step18_exponential_gof_timestamp/` | Kiểm định Exponential pooled/theo phiên/theo khu vực theo timestamp |
+| `results/tv3_step19_stratified_poisson_timestamp_v2/` | So sánh thời điểm, khu vực và conditional uniformity theo timestamp |
 | `results/tv3_step20_final_model_selection/` | Tổng hợp chọn mô hình và kiểm tra dữ liệu |
 | `results/tv3_step22_monte_carlo_30min_v3/` | Mô phỏng, ma trận khu vực, hậu nghiệm Dirichlet và độ nhạy $\tau$ |
-| `results/tv3_step23_final_report_integration/` | Tổng hợp kết quả, audit interarrival và các hình tổng hợp |
+| `results/tv3_step23_final_report_integration/` | Tích hợp kết quả cập nhật, audit interarrival, kiểm tra nhất quán và hình tổng hợp |
