@@ -1,0 +1,5 @@
+﻿session_id,n_observations,reason
+L10_PUB_AFT,300,Flagged in prior Gateway-vs-Internet audit for very high Internet non-response; retained in primary analysis and excluded only in supplementary Scenario B.
+L13_PUB_AFT,300,Flagged in prior Gateway-vs-Internet audit for very high Internet non-response; retained in primary analysis and excluded only in supplementary Scenario B.
+L13_PUB_MOR,300,Flagged in prior Gateway-vs-Internet audit for very high Internet non-response; retained in primary analysis and excluded only in supplementary Scenario B.
+L14_PUB_AFT,300,Flagged in prior Gateway-vs-Internet audit for very high Internet non-response; retained in primary analysis and excluded only in supplementary Scenario B.

@@ -1,0 +1,1 @@
+Timestamp-aware sensitivity analysis. Scenario A is primary and retains all 30 sessions. Both scenarios remove transitions with timestamp gaps >2.0s, including L08_PUB_MOR 272->273. Scenario B additionally excludes four previously flagged sessions and is supplementary only. Short positive intervals <0.75s are flagged but retained. See markov_timestamp_transition_audit.csv.
