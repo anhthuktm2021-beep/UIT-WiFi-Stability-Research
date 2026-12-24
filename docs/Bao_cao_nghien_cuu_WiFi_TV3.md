@@ -313,8 +313,8 @@ Thứ tự top 4 hoàn toàn ổn định ở cả ba mức $\tau$ đã kiểm t
 | Bước | Số kiểm tra đạt | Tình trạng |
 | :--- | :---: | :--- |
 | Step 18 timestamp | 5/5 | Đạt |
-| Step 19 | 20/20 | Đạt |
-| Step 20 | 27/27 | Đạt |
+| Step 19 | 19/19 | Đạt |
+| Step 20 | 45/45 | Đạt |
 | Step 21 | 88/88 | Đạt |
 | Step 22 v3 | 22/22 | Đạt |
 | Step 23 | 27/27 | Đạt; 0 lỗi chặn; 0 cảnh báo |

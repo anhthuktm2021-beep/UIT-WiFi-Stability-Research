@@ -18,7 +18,7 @@ from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[2]
 
-RESULTS = ROOT / "results" / "tv3_figures"
+RESULTS = ROOT / "results"
 EVENT_FILE = ROOT / "data" / "processed" / "wifi_disconnect_events.csv"
 INTERARRIVAL_FILE = (
     RESULTS
