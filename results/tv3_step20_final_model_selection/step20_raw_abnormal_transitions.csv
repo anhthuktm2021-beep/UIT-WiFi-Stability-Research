@@ -1,0 +1,2 @@
+﻿timestamp,session_id,date,time_slot,assigned_member,device_id,location_id,building,floor,environment,crowd_level,ssid,both_slots_available,target,target_ip,sequence,latency_ms,packet_loss,status,prev_status,is_state_change,gap_sec
+2026-12-10 10:42:46.887,L08_PUB_MOR,2026-12-10,Morning,TV2,DESKTOP-H1F2PVQ,L08,A,1,Indoor,High,UIT Public,1,internet,1.1.1.1,273,196.0,0,Weak,,,44.627

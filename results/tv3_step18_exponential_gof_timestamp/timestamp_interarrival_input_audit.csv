@@ -1,0 +1,6 @@
+check,actual,expected,passed
+All candidate interarrival values are finite and positive,1291,1291,True
+Candidate sessions exist in processed event data,30,30,True
+Candidate location/time-slot metadata matches event data,0,0,True
+No duplicate session/event pairs,0,0,True
+Valid plus excluded intervals equal adjacent event pairs,1292,1292,True

@@ -1,0 +1,25 @@
+﻿item,value
+input_file,C:\Users\DELL\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\data\processed\wifi_markov_internet.csv
+raw_observations,9000
+sessions,30
+locations,15
+states,"Good, Fair, Weak, Disconnected"
+candidate_within_session_pairs,8970
+valid_transitions,8969
+excluded_abnormal_consecutive_gaps,1
+excluded_nonconsecutive_sequence_pairs,0
+maximum_allowed_timestamp_gap_seconds,1.5
+duration_seconds,1800
+n_simulations_per_location_per_scenario,100000
+dirichlet_posterior_draws_per_location,1000
+primary_tau,20.0
+tau_sensitivity_values,"5.0, 20.0, 50.0"
+jeffreys_pseudocount_for_loo_prior,0.5
+transition_estimator,Dirichlet partial pooling: (local counts + tau * leave-one-location-out pooled prior) / (local row total + tau)
+zero_local_transition_rows,2
+locations_with_prior_only_rows,"L10, L13"
+initial_scenario_1,Start in Good at t=0
+initial_scenario_2,Draw t=0 state from observed location-specific marginal state proportions
+simulation_definition,"Check t=0 and after each of 1,800 one-second transitions; any Disconnected state is a failure"
+exact_probability_definition,Initial connected-state vector multiplied by Q^1800 and a vector of ones; Q is the Good/Fair/Weak submatrix
+uncertainty_interval,95% Dirichlet posterior interval using local transition counts plus leave-one-location-out pooled prior

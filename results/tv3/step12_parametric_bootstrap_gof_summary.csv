@@ -1,0 +1,3 @@
+Model,Observed_CvM,Bootstrap_p_value,Successful_simulations,Failed_simulations
+Poisson,1.0614707116475803,0.0004997501249375312,2000,0
+Negative Binomial NB2,0.38270009502254554,0.0004997501249375312,2000,0

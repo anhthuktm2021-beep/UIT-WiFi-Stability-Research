@@ -1,0 +1,3 @@
+comparison,LR_statistic,df,p_value
+Baseline vs Time + Crowd,4.217150072907259,3,0.23895043708644592
+Time + Crowd vs Time + Crowd + Environment,18.3460098228733,2,0.00010380411842930824

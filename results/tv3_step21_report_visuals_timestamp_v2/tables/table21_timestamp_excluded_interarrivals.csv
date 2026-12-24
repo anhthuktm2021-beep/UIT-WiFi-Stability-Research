@@ -1,0 +1,2 @@
+﻿session_id,previous_event_timestamp,current_event_timestamp,interarrival_seconds,excluded_reason,observation_gap_seconds
+L08_PUB_MOR,2026-12-10 10:42:02.260,2026-12-10 10:42:47.237,44.977,Crosses abnormal observation gap,44.627

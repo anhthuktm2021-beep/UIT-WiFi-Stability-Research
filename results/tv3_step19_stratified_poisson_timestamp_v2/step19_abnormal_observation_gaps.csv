@@ -1,0 +1,2 @@
+session_id,previous_sequence,current_sequence,previous_timestamp,current_timestamp,gap_seconds,threshold_seconds,reason
+L08_PUB_MOR,272,273,2026-12-10 10:42:02.260,2026-12-10 10:42:46.887,44.62700000000001,1.5,Observation gap exceeds threshold

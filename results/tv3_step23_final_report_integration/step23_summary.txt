@@ -1,0 +1,18 @@
+STEP 23 - FINAL REPORT INTEGRATION COMPLETED
+UIT WIFI STABILITY RESEARCH - TV3
+
+Checks: 27/27 passed; 0 blocking failures
+Warnings: 0
+Sessions: 30; locations: 15; disconnect episodes: 1322
+Start-to-start interarrivals: 1292; mean=6.559598 sec
+End-to-start idle gaps: 1292; mean=5.288700 sec; mismatches=0
+Wilcoxon p-value: 0.046826465481519
+Step 22 v3 top point estimate (start_good): L07
+Top-four stable across tau: True
+Zero Monte Carlo successes: 15/15
+Step 21 recursive inventory: tables=25; figures=13; catalog=13; missing_figures=0
+
+Warnings:
+None
+
+Output directory: C:\Users\DELL\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\results\tv3_step23_final_report_integration

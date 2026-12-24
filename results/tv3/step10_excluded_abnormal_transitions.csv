@@ -1,0 +1,2 @@
+session_id,sequence,timestamp_before,timestamp_after,gap_sec,status_before,status_after
+L08_PUB_MOR,273,2026-12-10 10:42:02.260,2026-12-10 10:42:46.887,44.627,Disconnected,Weak

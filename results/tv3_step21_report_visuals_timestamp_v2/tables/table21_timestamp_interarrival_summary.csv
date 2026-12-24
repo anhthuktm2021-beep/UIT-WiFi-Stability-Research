@@ -1,0 +1,2 @@
+﻿valid_timestamp_intervals,excluded_intervals,mean_interarrival_seconds,median_interarrival_seconds,sd_interarrival_seconds,cv_interarrival,minimum_seconds,maximum_seconds
+1291,1,6.546548412083657,4.998,11.162417530368,1.705084393749284,0.493,242.999

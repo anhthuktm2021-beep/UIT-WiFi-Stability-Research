@@ -1,0 +1,20 @@
+check,passed,detail
+Timestamp unit sanity: median Markov interval is approximately one second,True,median_positive_sampling_interval=1.000000 seconds
+Expected project session count,True,observed=30; expected=30
+Expected project disconnect event count,True,observed=1322; expected=1322
+Expected timestamp interarrival accounting,True,pairs=1292; valid=1291; excluded=1
+Expected observation-gap count,True,observed=1; expected=1
+Expected total observed exposure in seconds,True,observed=8946.879000; expected=8946.879000
+Expected total excluded observation gap in seconds,True,observed=44.627000; expected=44.627000
+Event and Markov session IDs match,True,"events=30, markov=30"
+Exactly 300 Markov observations per session,True,invalid_sessions=0
+All event positions within sequence 1..300,True,invalid_rows=0
+No duplicate event session/sequence keys,True,duplicate_rows=0
+No duplicate Markov session/sequence keys,True,duplicate_rows=0
+All event onsets match Markov timestamps,True,"mapped=1322/1322, unmatched=0"
+Observed exposure plus excluded gaps equals wall-clock span,True,total_exposure=8946.879000; total_excluded=44.627000; total_wall_span=8991.506000
+All retained timestamp interarrivals are finite and positive,True,valid_interarrivals=1291
+Valid plus excluded intervals equal adjacent event pairs,True,valid=1291; excluded=1; adjacent_pairs=1292
+Session output count matches Markov sessions,True,"output=30, input=30"
+Session event total matches event rows,True,"session_total=1322, event_rows=1322"
+Session interarrival total matches interval audit,True,session_total=1291; interval_file=1291
