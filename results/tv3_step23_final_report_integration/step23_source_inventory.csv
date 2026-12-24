@@ -1,7 +1,7 @@
 ﻿source_file,exists,bytes
-data/processed/wifi_disconnect_events.csv,True,143113
-data/processed/wifi_markov_internet.csv,True,1394913
-data/processed/wifi_poisson_5min.csv,True,3250
+data/processed/wifi_disconnect_events.csv,True,143116
+data/processed/wifi_markov_internet.csv,True,1394916
+data/processed/wifi_poisson_5min.csv,True,3253
 results/tv3_step18_exponential_gof_timestamp/exponential_gof_by_location.csv,True,2180
 results/tv3_step18_exponential_gof_timestamp/exponential_gof_by_session.csv,True,5485
 results/tv3_step18_exponential_gof_timestamp/exponential_gof_overall.csv,True,668

@@ -1,4 +1,4 @@
-session_id,date,time_slot,assigned_member,location_id,building,floor,environment,crowd_level,ssid,both_slots_available,window_index,window_start_seq,window_end_seq,valid_ticks,disconnect_events,disconnect_seconds,mean_latency_ms,median_latency_ms
+﻿session_id,date,time_slot,assigned_member,location_id,building,floor,environment,crowd_level,ssid,both_slots_available,window_index,window_start_seq,window_end_seq,valid_ticks,disconnect_events,disconnect_seconds,mean_latency_ms,median_latency_ms
 L01_PUB_AFT,2026-12-12,Afternoon,TV1,L01,B,2,Indoor,Low,UIT Public,1,1,1,300,300,41,45,67.25,40.0
 L01_PUB_MOR,2026-12-12,Morning,TV1,L01,B,2,Indoor,Medium,UIT Public,1,1,1,300,300,69,86,46.76,49.0
 L02_PUB_AFT,2026-12-12,Afternoon,TV1,L02,C,0,Outdoor,High,UIT Public,1,1,1,300,300,49,57,67.65,40.0
@@ -27,5 +27,5 @@ L13_PUB_AFT,2026-12-10,Afternoon,TV3,L13,B,-1,Basement,Low,UIT Public,1,1,1,300,
 L13_PUB_MOR,2026-12-10,Morning,TV3,L13,B,-1,Basement,Low,UIT Public,1,1,1,300,300,8,291,222.78,210.0
 L14_PUB_AFT,2026-12-10,Afternoon,TV3,L14,B,2,Indoor,Medium,UIT Public,1,1,1,300,300,8,293,39.71,40.0
 L14_PUB_MOR,2026-12-10,Morning,TV3,L14,B,2,Indoor,Medium,UIT Public,1,1,1,300,300,71,100,86.58,81.5
-L15_PUB_AFT,2026-12-14,Afternoon,TV3,L15,E,3,Indoor,Low,UIT Public,1,1,1,300,300,26,52,96.57,61.0
-L15_PUB_MOR,2026-12-14,Morning,TV3,L15,E,3,Indoor,Low,UIT Public,1,1,1,300,300,57,89,61.5,51.0
+L15_PUB_AFT,2026-12-14,Afternoon,TV3,L15,C,1,Indoor,Low,UIT Public,1,1,1,300,300,26,52,96.57,61.0
+L15_PUB_MOR,2026-12-14,Morning,TV3,L15,C,1,Indoor,Low,UIT Public,1,1,1,300,300,57,89,61.5,51.0

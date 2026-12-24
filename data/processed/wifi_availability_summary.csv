@@ -1,4 +1,4 @@
-session_id,location_id,location_name,building,floor,environment,time_slot,ssid,assigned_member,final_status
+﻿session_id,location_id,location_name,building,floor,environment,time_slot,ssid,assigned_member,final_status
 L01_PUB_AFT,L01,Phong hoc tang 2 toa B,B,2,Indoor,Afternoon,UIT Public,TV1,Collected
 L01_PUB_MOR,L01,Phong hoc tang 2 toa B,B,2,Indoor,Morning,UIT Public,TV1,Collected
 L02_PUB_AFT,L02,Ghe da canh toa C,C,0,Outdoor,Afternoon,UIT Public,TV1,Collected
