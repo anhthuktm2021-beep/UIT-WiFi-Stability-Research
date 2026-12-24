@@ -1,20 +1,132 @@
-# Python
+# ==========================================
+# PYTHON
+# ==========================================
 __pycache__/
 *.py[cod]
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ==========================================
+# VIRTUAL ENVIRONMENTS
+# ==========================================
 .venv/
 venv/
+env/
+ENV/
 
-# Results
-results/*
-!results/.gitkeep
+# ==========================================
+# SECRETS AND ENVIRONMENT VARIABLES
+# ==========================================
+.env
+.env.*
+!.env.example
 
-# IDE
+# ==========================================
+# IDE AND OPERATING SYSTEM
+# ==========================================
 .vscode/
-
-# OS
+.idea/
 .DS_Store
 Thumbs.db
+desktop.ini
 
-# Temporary files
-*.tmp
+# ==========================================
+# LOGS AND TEMPORARY FILES
+# ==========================================
 *.log
+*.tmp
+*.temp
+*.bak
+*.bak_*
+*.utf8_tmp
+*.pyc
+
+# ==========================================
+# BACKUP DIRECTORIES
+*.before_*
+*.before-*
+*.orig
+*.swp
+# ==========================================
+**/*_backup/
+**/*_backup*/
+**/backup_*/
+**/*_archive/
+
+# ==========================================
+# RAW RESEARCH DATA
+# Keep original measurement files private.
+# ==========================================
+data/raw/*
+!data/raw/README.md
+
+# ==========================================
+# PROCESSED RESEARCH DATA
+# Do not publish full processed datasets by default.
+# ==========================================
+data/processed/*
+!data/processed/README.md
+
+# ==========================================
+# JUPYTER
+# ==========================================
+.ipynb_checkpoints/
+
+# ==========================================
+# LOCAL MACHINE CONFIGURATION
+# ==========================================
+*.local
+
+# Metadata files: review before public release
+data/metadata/*
+!data/metadata/README.md
+
+# Experimental or invalid analysis outputs
+results/tv3_step19_stratified_poisson_timestamp_invalid_unit_scale/
+
+# ==========================================
+# RESULTS: publish only validated TV3 outputs
+# ==========================================
+
+# Ignore all results by default
+results/*
+
+# Keep results documentation
+!results/README.md
+
+# Official TV3 result directories
+!results/tv3/
+!results/tv3_step13_heterogeneity/
+!results/tv3_step14_nb_regression/
+!results/tv3_step15_nb_regression_gof/
+!results/tv3_step16_lolo_cv/
+!results/tv3_step17_clustering/
+!results/tv3_step18_exponential_gof_timestamp/
+!results/tv3_step19_stratified_poisson_timestamp_v2/
+!results/tv3_step20_final_model_selection/
+!results/tv3_step21_report_visuals_timestamp_v2/
+!results/tv3_step22_monte_carlo_30min_v3/
+!results/tv3_step23_final_report_integration/
+
+# Re-include files inside approved directories
+!results/tv3/**
+!results/tv3_step13_heterogeneity/**
+!results/tv3_step14_nb_regression/**
+!results/tv3_step15_nb_regression_gof/**
+!results/tv3_step16_lolo_cv/**
+!results/tv3_step17_clustering/**
+!results/tv3_step18_exponential_gof_timestamp/**
+!results/tv3_step19_stratified_poisson_timestamp_v2/**
+!results/tv3_step20_final_model_selection/**
+!results/tv3_step21_report_visuals_timestamp_v2/**
+!results/tv3_step22_monte_carlo_30min_v3/**
+!results/tv3_step23_final_report_integration/**
+
+# Never publish backup files
+results/**/*.bak
+results/**/*.bak_*
+results/**/*_backup*/

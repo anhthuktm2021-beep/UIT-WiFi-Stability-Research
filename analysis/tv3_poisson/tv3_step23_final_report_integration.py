@@ -24,7 +24,7 @@ import matplotlib.pyplot as plt
 # =====================================================================
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "processed"
-RESULTS = ROOT / "results" / "tv3_figures"
+RESULTS = ROOT / "results"
 
 EVENT_FILE = DATA / "wifi_disconnect_events.csv"
 MARKOV_FILE = DATA / "wifi_markov_internet.csv"
@@ -49,6 +49,15 @@ EXPECTED_MONTE_CARLO_PER_CASE = 100_000
 EXPECTED_DURATION_SECONDS = 1800
 WILCOXON_ALPHA = 0.05
 EXPECTED_START_GAP_MEAN = 6.559597523219814
+
+EXPECTED_TIMESTAMP_INTERARRIVALS = 1291
+EXPECTED_TIMESTAMP_EVENT_PAIRS = 1292
+EXPECTED_TIMESTAMP_EXCLUDED = 1
+EXPECTED_TIMESTAMP_MEAN = 6.546548412083657
+EXPECTED_TIMESTAMP_CV = 1.705084393749284
+EXPECTED_TIMESTAMP_KS = 0.2557977414634562
+EXPECTED_TIMESTAMP_BOOTSTRAP_P = 0.0001999600079984003
+EXPECTED_TIMESTAMP_BOOTSTRAP_REPLICATES = 5000
 
 
 # =====================================================================
@@ -239,6 +248,7 @@ def main() -> int:
         STEP18 / "exponential_gof_by_location.csv",
         STEP18 / "exponential_gof_by_session.csv",
         STEP18 / "exponential_gof_overall.csv",
+        STEP18 / "timestamp_interarrival_input_audit.csv",
         STEP19 / "step19_by_location.csv",
         STEP19 / "step19_by_session.csv",
         STEP19 / "step19_between_session_heterogeneity.csv",
@@ -476,7 +486,7 @@ def main() -> int:
         f"Non-null={stored_gap_nonnull}; mismatches={idle_mismatches}",
     )
     add_check(
-        checks, "Start-to-start mean interarrival matches validated Step 18 result",
+        checks, "Sequence-based start-to-start mean matches independent event audit",
         abs(mean_start_gap - EXPECTED_START_GAP_MEAN) < 1e-8,
         f"Recomputed mean={mean_start_gap:.12f} seconds",
     )
@@ -596,18 +606,80 @@ def main() -> int:
             if np.isfinite(candidate):
                 exp_gof_n = int(candidate)
 
-    if not np.isfinite(exp_gof_p):
-        candidates = [
-            c for c in s20_model_validation.columns
-            if c.endswith("bootstrap_p_value") and "step18" in c
-        ]
-        for col in candidates:
-            vals = pd.to_numeric(
-                s20_model_validation[col], errors="coerce"
-            ).dropna()
-            if not vals.empty:
-                exp_gof_p = float(vals.iloc[0])
-                break
+    # Validate the timestamp-based Step 18 result directly.
+    s18_audit = read_csv(
+        STEP18 / "timestamp_interarrival_input_audit.csv"
+    )
+
+    audit_passed = (
+        s18_audit["passed"].astype(str).str.strip().str.lower()
+        if "passed" in s18_audit.columns
+        else pd.Series(dtype=str)
+    )
+
+    s18_audit_ok = (
+        len(s18_audit) == 5
+        and len(audit_passed) == 5
+        and audit_passed.isin(["true", "1", "yes"]).all()
+    )
+
+    add_check(
+        checks,
+        "Step 18 timestamp input audit passes",
+        s18_audit_ok,
+        f"Passed={int(audit_passed.isin(['true', '1', 'yes']).sum())}/"
+        f"{len(s18_audit)}",
+    )
+
+    s18_row = exp_overall if exp_overall else {}
+
+    timestamp_pairs = numeric_value(
+        s18_row.get("total_expected_adjacent_event_pairs")
+    )
+    timestamp_excluded = numeric_value(
+        s18_row.get("excluded_interarrival_intervals")
+    )
+    timestamp_replicates = numeric_value(
+        s18_row.get("bootstrap_replicates")
+    )
+    timestamp_basis = str(
+        s18_row.get("interarrival_time_basis", "")
+    ).lower()
+
+    timestamp_gof_ok = (
+        len(s18_overall) == 1
+        and np.isfinite(exp_gof_n)
+        and int(exp_gof_n) == EXPECTED_TIMESTAMP_INTERARRIVALS
+        and timestamp_pairs == EXPECTED_TIMESTAMP_EVENT_PAIRS
+        and timestamp_excluded == EXPECTED_TIMESTAMP_EXCLUDED
+        and np.isclose(
+            exp_gof_mean, EXPECTED_TIMESTAMP_MEAN, atol=1e-8, rtol=0
+        )
+        and np.isclose(
+            exp_gof_cv, EXPECTED_TIMESTAMP_CV, atol=1e-8, rtol=0
+        )
+        and np.isclose(
+            exp_gof_ks, EXPECTED_TIMESTAMP_KS, atol=1e-8, rtol=0
+        )
+        and np.isclose(
+            exp_gof_p, EXPECTED_TIMESTAMP_BOOTSTRAP_P,
+            atol=1e-12, rtol=0
+        )
+        and timestamp_replicates == EXPECTED_TIMESTAMP_BOOTSTRAP_REPLICATES
+        and "timestamp elapsed seconds" in timestamp_basis
+    )
+
+    add_check(
+        checks,
+        "Step 18 timestamp Exponential GoF matches audited results",
+        timestamp_gof_ok,
+        (
+            f"N={exp_gof_n}; pairs={timestamp_pairs}; "
+            f"excluded={timestamp_excluded}; mean={exp_gof_mean}; "
+            f"CV={exp_gof_cv}; KS={exp_gof_ks}; "
+            f"bootstrap_p={exp_gof_p}; replicates={timestamp_replicates}"
+        ),
+    )
 
     # -----------------------------------------------------------------
     # 4.9 Step 22 v3 schema and probability results
@@ -1379,5 +1451,3 @@ if __name__ == "__main__":
         print(f"{type(exc).__name__}: {exc}")
         traceback.print_exc()
         raise SystemExit(1)
-
-

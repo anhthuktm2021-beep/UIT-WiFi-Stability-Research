@@ -1,7 +1,7 @@
 # QUY TRÌNH THU THẬP DỮ LIỆU (DATA COLLECTION PROTOCOL)
 
-**Đề tài:** Mô hình hóa sự chập chờn của Wi-Fi tại UIT bằng Xích Markov và Quá trình Poisson  
-**Phạm vi dữ liệu hiện tại:** SSID `UIT Public` · 15 khu vực · 30 phiên đo · 18.000 bản ghi ping (9.000 cặp Gateway/Internet)  
+**Đề tài:** Mô hình hóa sự chập chờn của Wi-Fi tại UIT bằng Xích Markov và Quá trình Poisson
+**Phạm vi dữ liệu hiện tại:** SSID `UIT Public` · 15 khu vực · 30 phiên đo · 18.000 bản ghi ping (9.000 cặp Gateway/Internet)
 **Cập nhật lần cuối:** 20/12/2026
 
 ## 1. Phạm vi và thiết kế lấy mẫu

@@ -19,7 +19,7 @@ import pandas as pd
 # ============================================================
 
 ROOT = Path(__file__).resolve().parents[2]
-RESULTS = ROOT / "results" / "tv3_figures"
+RESULTS = ROOT / "results"
 PROCESSED = ROOT / "data" / "processed"
 
 OUT = RESULTS / "tv3_step20_final_model_selection_timestamp_v2"

@@ -1,6 +1,6 @@
 # UIT-WiFi-Stability-Research
 
-**Đề tài:** Mô hình hóa sự chập chờn của Wi-Fi bằng Xích Markov và Quá trình Poisson: Trường hợp các khu vực tại Trường Đại học Công nghệ Thông tin – ĐHQG TP.HCM (UIT)  
+**Đề tài:** Mô hình hóa sự chập chờn của Wi-Fi bằng Xích Markov và Quá trình Poisson: Trường hợp các khu vực tại Trường Đại học Công nghệ Thông tin – ĐHQG TP.HCM (UIT)
 **Môn học:** Thống kê và Xác suất chuyên sâu (DS101)
 
 ---

@@ -1,0 +1,5 @@
+Model,Probability_No_Disconnection,CI_95_Lower,CI_95_Upper,Method
+Poisson,7.279303563035369e-20,1.249469147353565e-22,6.541241199040264e-17,Analytical + Session Bootstrap
+Negative Binomial NB2,0.0004198167341940955,8.44410388335902e-09,0.00972056843806686,Analytical + Session Bootstrap
+Markov unconditional,1.1524619695268474e-34,7.085410771994903e-42,6.345315540495663e-29,Matrix Power + Session Bootstrap
+Markov conditional on Connected,1.8196767939897592e-34,1.2225913900216136e-41,9.330721274486516e-29,Matrix Power + Session Bootstrap
