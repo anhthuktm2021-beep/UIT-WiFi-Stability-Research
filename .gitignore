@@ -98,6 +98,10 @@ results/*
 # Keep results documentation
 !results/README.md
 
+# Validated TV2 Markov artifacts
+!results/tv2_kq/
+!results/tv2_kq/**
+
 # Official TV3 result directories
 !results/tv3/
 !results/tv3_step13_heterogeneity/

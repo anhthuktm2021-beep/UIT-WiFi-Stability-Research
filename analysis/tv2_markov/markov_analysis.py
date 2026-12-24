@@ -1,631 +1,343 @@
-"""Markov-chain analysis for the UIT Wi-Fi stability project.
-
-Input (default): data/processed/wifi_markov_internet.csv
-Outputs (default): results/tv2_kq/
-
-The script deliberately keeps undefined transition probabilities blank in CSV
-when a state has no observed outgoing transitions. It never replaces these
-values with zero or invents transition probabilities.
 """
+Timestamp-aware Markov analysis for UIT Wi-Fi Internet-state data.
 
+Primary timestamp rule:
+- A transition candidate must be within the same session and have consecutive
+  sequence numbers.
+- It is included when timestamps are valid, strictly increasing, and the
+  elapsed time is <= MAX_GAP_SECONDS (1.5 s).
+- The audited 44.627-second interval L08_PUB_MOR, seq 272 -> 273 is excluded.
+- Positive intervals shorter than SHORT_INTERVAL_WARNING_SECONDS (0.75 s)
+  are retained but flagged separately for cadence review. This preserves the
+  specifically audited 8,969-edge primary analysis while making the unusual
+  fast-cadence block visible in the audit output.
+
+The Markov step is therefore interpreted as one consecutive observation step,
+not always exactly one elapsed second.
+"""
 from __future__ import annotations
 
 import argparse
 import csv
 import math
-import sys
 from collections import Counter, defaultdict
-from datetime import datetime
 from pathlib import Path
-from typing import Any, Iterable
+
+import numpy as np
+import pandas as pd
 
 STATES = ["Good", "Fair", "Weak", "Disconnected"]
-REQUIRED_COLUMNS = {
-    "session_id",
-    "location_id",
-    "time_slot",
-    "sequence",
-    "status",
-    "timestamp",
-}
-MAX_TIMESTAMP_GAP_SECONDS = 1.5
+MAX_GAP_SECONDS = 1.5
+SHORT_INTERVAL_WARNING_SECONDS = 0.75
 
 
-def project_root() -> Path:
-    """Return the project root from this script's location."""
-    script_path = Path(__file__).resolve()
-    return script_path.parents[2]
-
-
-def load_data(path: Path) -> tuple[list[dict[str, Any]], dict[str, int], list[str]]:
-    """Load, validate, and conservatively clean Markov input rows.
-
-    Rows with invalid required values are skipped and counted. If a session has
-    duplicate sequence numbers, every row at those ambiguous sequence numbers
-    is excluded. This prevents accidentally creating false transitions.
-    """
+def read_input(path: Path) -> pd.DataFrame:
     if not path.exists():
-        raise FileNotFoundError(
-            f"Khong tim thay file dau vao: {path}\n"
-            "Hay kiem tra data/processed/wifi_markov_internet.csv."
+        raise FileNotFoundError(f"Không tìm thấy file đầu vào: {path}")
+    df = pd.read_csv(path)
+    required = {"timestamp", "session_id", "location_id", "time_slot",
+                "sequence", "status"}
+    missing = required - set(df.columns)
+    if missing:
+        raise ValueError(f"Thiếu cột bắt buộc: {sorted(missing)}")
+    if "target" in df.columns:
+        df = df[df["target"].astype(str).str.strip().str.lower() == "internet"].copy()
+    df["timestamp_parsed"] = pd.to_datetime(df["timestamp"], errors="coerce")
+    df["sequence"] = pd.to_numeric(df["sequence"], errors="coerce")
+    for column in ["session_id", "location_id", "time_slot", "status"]:
+        df[column] = df[column].where(df[column].notna(), "").astype(str).str.strip()
+    if df[["session_id", "location_id", "time_slot", "sequence"]].isna().any().any():
+        raise ValueError("Dữ liệu có session/location/time_slot/sequence bị thiếu.")
+    if (df[["session_id", "location_id", "time_slot"]] == "").any().any():
+        raise ValueError("Dữ liệu có session/location/time_slot rỗng.")
+    if not df["status"].isin(STATES).all():
+        invalid = sorted(df.loc[~df["status"].isin(STATES), "status"].unique())
+        raise ValueError(f"Dữ liệu có trạng thái không hợp lệ: {invalid}")
+    if (df["sequence"] % 1 != 0).any():
+        raise ValueError("Cột sequence phải chứa số nguyên; không tự làm tròn/truncate.")
+    df["sequence"] = df["sequence"].astype(int)
+    duplicate_rows = df.duplicated(["session_id", "sequence"], keep=False)
+    if duplicate_rows.any():
+        duplicate_keys = (
+            df.loc[duplicate_rows, ["session_id", "sequence"]]
+            .drop_duplicates()
+            .to_dict("records")
         )
+        raise ValueError(f"Trùng sequence trong session: {duplicate_keys}")
+    inconsistent = df.groupby("session_id")[["location_id", "time_slot"]].nunique()
+    inconsistent = inconsistent[(inconsistent > 1).any(axis=1)]
+    if not inconsistent.empty:
+        raise ValueError(
+            "Một session có nhiều location_id/time_slot: "
+            f"{inconsistent.index.tolist()}"
+        )
+    return df
 
-    with path.open("r", encoding="utf-8-sig", newline="") as file:
-        reader = csv.DictReader(file)
-        fieldnames = set(reader.fieldnames or [])
-        missing = REQUIRED_COLUMNS - fieldnames
-        if missing:
-            raise ValueError(
-                "File dau vao thieu cot bat buoc: " + ", ".join(sorted(missing))
+
+def build_transition_audit(df: pd.DataFrame) -> pd.DataFrame:
+    records = []
+    for sid, g in df.sort_values(["session_id", "sequence"]).groupby("session_id"):
+        g = g.sort_values("sequence").reset_index(drop=True)
+        for i in range(1, len(g)):
+            prev, cur = g.iloc[i - 1], g.iloc[i]
+            seq_from, seq_to = int(prev["sequence"]), int(cur["sequence"])
+            dt = (
+                (cur["timestamp_parsed"] - prev["timestamp_parsed"]).total_seconds()
+                if pd.notna(cur["timestamp_parsed"]) and pd.notna(prev["timestamp_parsed"])
+                else math.nan
             )
-        raw_rows = list(reader)
-
-    quality = {
-        "input_rows": len(raw_rows),
-        "removed_non_internet": 0,
-        "removed_invalid_status": 0,
-        "removed_invalid_sequence_or_id": 0,
-        "removed_duplicate_sequence_rows": 0,
-        "used_rows": 0,
-        "sessions": 0,
-        "locations": 0,
-    }
-    warnings: list[str] = []
-
-    # The cleaned file should already contain Internet only. Filter defensively
-    # when a target column is available.
-    if "target" in fieldnames:
-        internet_rows = []
-        for row in raw_rows:
-            if (row.get("target") or "").strip().lower() == "internet":
-                internet_rows.append(row)
-            else:
-                quality["removed_non_internet"] += 1
-        raw_rows = internet_rows
-    else:
-        warnings.append(
-            "File khong co cot 'target'; script tin rang file nay da duoc loc Internet."
-        )
-
-    valid_rows: list[dict[str, Any]] = []
-    for line_number, row in enumerate(raw_rows, start=2):
-        session_id = (row.get("session_id") or "").strip()
-        location_id = (row.get("location_id") or "").strip()
-        time_slot = (row.get("time_slot") or "").strip()
-        status = (row.get("status") or "").strip()
-
-        if status not in STATES:
-            quality["removed_invalid_status"] += 1
-            continue
-
-        try:
-            sequence = int(str(row.get("sequence", "")).strip())
-        except (TypeError, ValueError):
-            quality["removed_invalid_sequence_or_id"] += 1
-            continue
-
-        try:
-            timestamp = datetime.fromisoformat(str(row.get("timestamp", "")).strip())
-        except ValueError as error:
-            raise ValueError(
-                f"Dong {line_number}: timestamp khong hop le "
-                f"('{row.get('timestamp', '')}')"
-            ) from error
-
-        if not session_id or not location_id or not time_slot:
-            quality["removed_invalid_sequence_or_id"] += 1
-            continue
-
-        valid_rows.append(
-            {
-                **row,
-                "session_id": session_id,
-                "location_id": location_id,
-                "time_slot": time_slot,
-                "sequence": sequence,
-                "status": status,
-                "_timestamp": timestamp,
-            }
-        )
-
-    # A second row with the same (session_id, sequence) makes that instant
-    # ambiguous. Exclude all rows for that instant; do not choose one arbitrarily.
-    by_session: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    for row in valid_rows:
-        by_session[row["session_id"]].append(row)
-
-    clean_rows: list[dict[str, Any]] = []
-    duplicate_sequences_found = 0
-    for session_id, session_rows in by_session.items():
-        seq_counts = Counter(row["sequence"] for row in session_rows)
-        duplicate_seq = {seq for seq, count in seq_counts.items() if count > 1}
-        duplicate_rows = [row for row in session_rows if row["sequence"] in duplicate_seq]
-        duplicate_sequences_found += len(duplicate_seq)
-        quality["removed_duplicate_sequence_rows"] += len(duplicate_rows)
-        clean_rows.extend(
-            row for row in session_rows if row["sequence"] not in duplicate_seq
-        )
-
-    clean_rows.sort(key=lambda row: (row["session_id"], row["sequence"]))
-    quality["used_rows"] = len(clean_rows)
-    quality["sessions"] = len({row["session_id"] for row in clean_rows})
-    quality["locations"] = len({row["location_id"] for row in clean_rows})
-
-    if duplicate_sequences_found:
-        warnings.append(
-            f"Phat hien {duplicate_sequences_found} sequence bi trung trong cac session; "
-            f"da loai {quality['removed_duplicate_sequence_rows']} dong tai cac sequence trung."
-        )
-    if quality["removed_invalid_status"]:
-        warnings.append(
-            f"Da bo {quality['removed_invalid_status']} dong co status khong thuoc {STATES}."
-        )
-    if quality["removed_invalid_sequence_or_id"]:
-        warnings.append(
-            f"Da bo {quality['removed_invalid_sequence_or_id']} dong co sequence/ID khong hop le."
-        )
-
-    if not clean_rows:
-        raise ValueError("Khong con dong du lieu Internet hop le de phan tich.")
-
-    return clean_rows, quality, warnings
+            reason = "INCLUDED"
+            included = True
+            if seq_to != seq_from + 1:
+                included = False
+                reason = "EXCLUDED_SEQUENCE_GAP"
+            elif not math.isfinite(dt):
+                included = False
+                reason = "EXCLUDED_INVALID_TIMESTAMP"
+            elif dt <= 0:
+                included = False
+                reason = "EXCLUDED_NON_INCREASING_TIMESTAMP"
+            elif dt > MAX_GAP_SECONDS:
+                included = False
+                reason = "EXCLUDED_TIMESTAMP_GAP_GT_1_5S"
+            subsecond = bool(math.isfinite(dt) and 0 < dt < 1.0)
+            short_warning = bool(math.isfinite(dt) and 0 < dt < SHORT_INTERVAL_WARNING_SECONDS)
+            records.append({
+                "session_id": sid,
+                "location_id": prev["location_id"],
+                "time_slot": prev["time_slot"],
+                "sequence_from": seq_from,
+                "sequence_to": seq_to,
+                "timestamp_from": prev["timestamp"],
+                "timestamp_to": cur["timestamp"],
+                "elapsed_seconds": dt,
+                "from_state": prev["status"],
+                "to_state": cur["status"],
+                "included_primary": included,
+                "decision": reason,
+                "subsecond_interval_lt_1s": subsecond,
+                "short_interval_warning_lt_0_75s": short_warning,
+            })
+    return pd.DataFrame(
+        records,
+        columns=[
+            "session_id", "location_id", "time_slot", "sequence_from",
+            "sequence_to", "timestamp_from", "timestamp_to", "elapsed_seconds",
+            "from_state", "to_state", "included_primary", "decision",
+            "subsecond_interval_lt_1s", "short_interval_warning_lt_0_75s",
+        ],
+    )
 
 
-def solve_linear_system(
-    matrix: list[list[float]], vector: list[float], eps: float = 1e-10
-) -> list[float] | None:
-    """Solve Ax=b by Gaussian elimination with partial pivoting.
-
-    Return None when the system is singular or numerically unstable.
-    """
-    n = len(vector)
-    if n == 0 or len(matrix) != n or any(len(row) != n for row in matrix):
-        return None
-
-    augmented = [matrix[i][:] + [vector[i]] for i in range(n)]
-
-    for col in range(n):
-        pivot_row = max(range(col, n), key=lambda row: abs(augmented[row][col]))
-        if abs(augmented[pivot_row][col]) < eps:
-            return None
-
-        augmented[col], augmented[pivot_row] = augmented[pivot_row], augmented[col]
-        pivot_value = augmented[col][col]
-
-        for j in range(col, n + 1):
-            augmented[col][j] /= pivot_value
-
-        for row in range(n):
-            if row == col:
-                continue
-            factor = augmented[row][col]
-            if abs(factor) < eps:
-                continue
-            for j in range(col, n + 1):
-                augmented[row][j] -= factor * augmented[col][j]
-
-    solution = [augmented[i][n] for i in range(n)]
-    if any(not math.isfinite(value) for value in solution):
-        return None
-    return solution
-
-
-def stationary_distribution(
-    probabilities: list[list[float]],
-) -> tuple[list[float] | None, str]:
-    """Return unique stationary distribution, or None with an explanatory status.
-
-    The solution satisfies pi P = pi and sum(pi)=1. A singular system means
-    this method cannot establish a unique stationary distribution.
-    """
-    n = len(STATES)
-    if len(probabilities) != n or any(len(row) != n for row in probabilities):
-        return None, "INVALID_MATRIX_DIMENSIONS"
-
-    for row in probabilities:
-        if any(not math.isfinite(value) for value in row):
-            return None, "MISSING_OUTGOING_TRANSITIONS"
-        if any(value < -1e-10 for value in row):
-            return None, "INVALID_NEGATIVE_PROBABILITY"
-        if abs(sum(row) - 1.0) > 1e-8:
-            return None, "ROWS_NOT_NORMALIZED"
-
-    # Solve (P^T - I) pi = 0 and replace one dependent equation with sum(pi)=1.
-    matrix = [
-        [
-            probabilities[column][row] - (1.0 if row == column else 0.0)
-            for column in range(n)
-        ]
-        for row in range(n)
-    ]
-    vector = [0.0] * n
-    matrix[-1] = [1.0] * n
-    vector[-1] = 1.0
-
-    solution = solve_linear_system(matrix, vector)
-    if solution is None:
-        return None, "NO_UNIQUE_STATIONARY_SOLUTION"
-
-    # Tolerate tiny floating-point negatives only; substantial negatives are invalid.
-    solution = [0.0 if -1e-9 <= value < 0 else value for value in solution]
-    if any(value < 0 for value in solution):
-        return None, "INVALID_STATIONARY_SOLUTION"
-
-    total = sum(solution)
-    if total <= 0 or not math.isfinite(total):
-        return None, "INVALID_STATIONARY_SOLUTION"
-    solution = [value / total for value in solution]
-
-    # Verify normalization and the stationary equation numerically.
-    residual = []
-    for j in range(n):
-        incoming = sum(solution[i] * probabilities[i][j] for i in range(n))
-        residual.append(incoming - solution[j])
-    if abs(sum(solution) - 1.0) > 1e-8 or max(abs(x) for x in residual) > 1e-7:
-        return None, "STATIONARY_SOLUTION_FAILED_VALIDATION"
-
-    return solution, "OK_UNIQUE_STATIONARY_DISTRIBUTION"
-
-
-def analyze_group(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    """Estimate transition counts/probabilities within sessions for one group."""
-    counts = [[0 for _ in STATES] for _ in STATES]
-    state_counts = Counter(row["status"] for row in rows)
-    n_transitions = 0
-    n_gaps = 0
-    n_timestamp_gaps = 0
-
-    by_session: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    for row in rows:
-        by_session[row["session_id"]].append(row)
-
-    for session_rows in by_session.values():
-        session_rows.sort(key=lambda row: row["sequence"])
-        for current, nxt in zip(session_rows, session_rows[1:]):
-            # Do not bridge missing seconds or join separate measurement sessions.
-            if nxt["sequence"] != current["sequence"] + 1:
-                n_gaps += 1
-                continue
-            timestamp_gap = (nxt["_timestamp"] - current["_timestamp"]).total_seconds()
-            if not 0 < timestamp_gap <= MAX_TIMESTAMP_GAP_SECONDS:
-                n_timestamp_gaps += 1
-                continue
-            from_index = STATES.index(current["status"])
-            to_index = STATES.index(nxt["status"])
-            counts[from_index][to_index] += 1
-            n_transitions += 1
-
-    probabilities: list[list[float]] = []
-    row_status: list[str] = []
-    for index in range(len(STATES)):
-        row_total = sum(counts[index])
-        if row_total == 0:
-            probabilities.append([math.nan] * len(STATES))
-            row_status.append("NO_OUTGOING_TRANSITIONS")
-        else:
-            probabilities.append([value / row_total for value in counts[index]])
-            row_status.append("OK")
-
-    missing_outgoing_states = [
-        STATES[index] for index, status in enumerate(row_status) if status != "OK"
-    ]
-
-    if missing_outgoing_states:
-        pi = None
-        stationary_status = "MISSING_OUTGOING_TRANSITIONS: " + ", ".join(
-            missing_outgoing_states
-        )
-    else:
-        pi, stationary_status = stationary_distribution(probabilities)
-
-    n_observations = len(rows)
-    empirical = {
-        state: state_counts[state] / n_observations if n_observations else math.nan
-        for state in STATES
-    }
-
-    p_gg = probabilities[0][0]
-    p_dg = probabilities[3][0]
-    p_gd = probabilities[0][3]
-    p_dd = probabilities[3][3]
-    stationary_good = pi[0] if pi is not None else math.nan
-
-    if math.isnan(p_gg):
-        mean_good_run = math.nan
-    elif math.isclose(p_gg, 1.0, abs_tol=1e-12):
-        mean_good_run = math.inf
-    else:
-        mean_good_run = 1.0 / (1.0 - p_gg)
-
-    return {
-        "counts": counts,
-        "probabilities": probabilities,
-        "row_status": row_status,
-        "state_counts": state_counts,
-        "n_observations": n_observations,
-        "n_transitions": n_transitions,
-        "n_sequence_gaps": n_gaps,
-        "n_timestamp_gaps": n_timestamp_gaps,
-        "empirical": empirical,
-        "pi": pi,
-        "stationary_status": stationary_status,
-        "p_gg": p_gg,
-        "p_dg": p_dg,
-        "p_gd": p_gd,
-        "p_dd": p_dd,
-        "stationary_good": stationary_good,
-        "mean_good_run": mean_good_run,
-    }
-
-
-def make_groups(rows: list[dict[str, Any]]) -> list[tuple[str, str, list[dict[str, Any]]]]:
-    """Create overall, location, time-slot and location-by-time-slot groups."""
-    groups: list[tuple[str, str, list[dict[str, Any]]]] = [("overall", "ALL", rows)]
-    buckets: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
-
-    for row in rows:
-        buckets[("location", row["location_id"])].append(row)
-        buckets[("time_slot", row["time_slot"])].append(row)
-        buckets[("location_time_slot", f"{row['location_id']}_{row['time_slot']}")].append(row)
-
-    for (group_type, group_id), group_rows in sorted(buckets.items()):
-        groups.append((group_type, group_id, group_rows))
-
+def group_definitions(df: pd.DataFrame):
+    groups = [("overall", "ALL", set(df["session_id"]))]
+    by_location = df.groupby("location_id")["session_id"].unique()
+    for loc, sessions in sorted(by_location.items()):
+        groups.append(("location", str(loc), set(sessions)))
+    by_time = df.groupby("time_slot")["session_id"].unique()
+    for slot, sessions in sorted(by_time.items()):
+        groups.append(("time_slot", str(slot), set(sessions)))
+    by_loc_time = df.groupby(["location_id", "time_slot"])["session_id"].unique()
+    for (loc, slot), sessions in sorted(by_loc_time.items()):
+        groups.append(("location_time_slot", f"{loc}_{slot}", set(sessions)))
     return groups
 
 
-def write_csv(path: Path, header: list[str], rows: Iterable[dict[str, Any]]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8-sig", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=header, extrasaction="ignore")
-        writer.writeheader()
-        writer.writerows(rows)
+def stationary_distribution(P: np.ndarray):
+    if not np.isfinite(P).all():
+        return None, "INCOMPLETE_MISSING_TRANSITION_ROW", math.nan
+    if not np.allclose(P.sum(axis=1), 1.0, atol=1e-7, rtol=0):
+        return None, "INVALID_ROW_SUM", math.nan
+    n = len(STATES)
+    A = P.T - np.eye(n)
+    A[-1, :] = 1.0
+    b = np.zeros(n)
+    b[-1] = 1.0
+    if np.linalg.matrix_rank(A, tol=1e-10) < n:
+        return None, "NO_UNIQUE_STATIONARY_SOLUTION", math.nan
+    try:
+        pi = np.linalg.solve(A, b)
+    except np.linalg.LinAlgError:
+        return None, "SINGULAR_STATIONARY_SYSTEM", math.nan
+    if np.any(pi < -1e-8) or not np.isfinite(pi).all():
+        return None, "INVALID_STATIONARY_SOLUTION", math.nan
+    pi = np.clip(pi, 0, None)
+    pi = pi / pi.sum()
+    residual = float(np.max(np.abs(pi @ P - pi)))
+    return pi, "OK_UNIQUE_STATIONARY_DISTRIBUTION", residual
 
 
-def format_number(value: float) -> str:
-    """Format numbers for CSV; undefined probabilities remain empty cells."""
-    if math.isnan(value):
-        return ""
-    if math.isinf(value):
-        return "Infinity"
-    return f"{value:.8f}"
-
-
-def run_analysis(input_path: Path, output_dir: Path) -> dict[str, Any]:
-    rows, quality, warnings = load_data(input_path)
-
-    summary_rows: list[dict[str, Any]] = []
-    count_rows: list[dict[str, Any]] = []
-    probability_rows: list[dict[str, Any]] = []
-    stationary_rows: list[dict[str, Any]] = []
-
-    for group_type, group_id, group_rows in make_groups(rows):
-        result = analyze_group(group_rows)
-        pi = result["pi"]
-
-        summary_rows.append(
-            {
-                "group_type": group_type,
-                "group_id": group_id,
-                "n_observations": result["n_observations"],
-                "n_valid_transitions": result["n_transitions"],
-                "n_sequence_gaps": result["n_sequence_gaps"],
-                "n_timestamp_gaps": result["n_timestamp_gaps"],
-                "P_Good_to_Good": format_number(result["p_gg"]),
-                "P_Good_to_Disconnected": format_number(result["p_gd"]),
-                "P_Disconnected_to_Good": format_number(result["p_dg"]),
-                "P_Disconnected_to_Disconnected": format_number(result["p_dd"]),
-                "stationary_P_Good": format_number(result["stationary_good"]),
-                "empirical_Good_share": format_number(result["empirical"]["Good"]),
-                "expected_consecutive_Good_seconds": format_number(result["mean_good_run"]),
-                "stationary_status": result["stationary_status"],
-                "states_without_outgoing_transitions": ";".join(
-                    state for state, status in zip(STATES, result["row_status"]) if status != "OK"
-                ),
-            }
-        )
-
-        for index, from_state in enumerate(STATES):
-            count_row: dict[str, Any] = {
-                "group_type": group_type,
-                "group_id": group_id,
-                "from_state": from_state,
-            }
-            probability_row: dict[str, Any] = {
-                "group_type": group_type,
-                "group_id": group_id,
-                "from_state": from_state,
-            }
-
-            count_row.update(
-                {STATES[j]: result["counts"][index][j] for j in range(len(STATES))}
-            )
-            probability_row.update(
-                {
-                    STATES[j]: format_number(result["probabilities"][index][j])
-                    for j in range(len(STATES))
-                }
-            )
-
-            n_from_state = sum(result["counts"][index])
-            count_row["n_from_state"] = n_from_state
-            probability_row["n_from_state"] = n_from_state
-            probability_row["n_state_observations"] = result["state_counts"][from_state]
-            probability_row["row_sum"] = (
-                format_number(sum(result["probabilities"][index]))
-                if result["row_status"][index] == "OK"
-                else ""
-            )
-            probability_row["row_status"] = result["row_status"][index]
-
-            count_rows.append(count_row)
-            probability_rows.append(probability_row)
-
-        for state in STATES:
-            state_index = STATES.index(state)
-            stationary_rows.append(
-                {
-                    "group_type": group_type,
-                    "group_id": group_id,
-                    "state": state,
-                    "stationary_probability": (
-                        format_number(pi[state_index]) if pi is not None else ""
-                    ),
-                    "empirical_state_share": format_number(result["empirical"][state]),
-                    "state_observations": result["state_counts"][state],
-                    "stationary_status": result["stationary_status"],
-                }
-            )
-
-    # Write the standard four deliverables.
-    write_csv(
-        output_dir / "markov_summary.csv",
-        [
-            "group_type",
-            "group_id",
-            "n_observations",
-            "n_valid_transitions",
-            "n_sequence_gaps",
-            "n_timestamp_gaps",
-            "P_Good_to_Good",
-            "P_Good_to_Disconnected",
-            "P_Disconnected_to_Good",
-            "P_Disconnected_to_Disconnected",
-            "stationary_P_Good",
-            "empirical_Good_share",
-            "expected_consecutive_Good_seconds",
-            "stationary_status",
-            "states_without_outgoing_transitions",
-        ],
-        summary_rows,
+def analyze_group(group_df: pd.DataFrame, edges: pd.DataFrame):
+    counts = np.zeros((4, 4), dtype=int)
+    state_counts = Counter(group_df["status"])
+    for _, e in edges[edges["included_primary"]].iterrows():
+        i = STATES.index(e["from_state"])
+        j = STATES.index(e["to_state"])
+        counts[i, j] += 1
+    outgoing = counts.sum(axis=1)
+    P = np.full((4, 4), np.nan, dtype=float)
+    for i in range(4):
+        if outgoing[i] > 0:
+            P[i, :] = counts[i, :] / outgoing[i]
+    pi, pi_status, residual = stationary_distribution(P)
+    n_obs = len(group_df)
+    empirical = np.array([state_counts[s] / n_obs if n_obs else math.nan for s in STATES])
+    pgg = P[0, 0]
+    p_gd = P[0, 3]
+    p_dg = P[3, 0]
+    p_dd = P[3, 3]
+    mean_good_steps = (
+        1.0 / (1.0 - pgg) if np.isfinite(pgg) and pgg < 1
+        else (math.inf if np.isfinite(pgg) and pgg == 1 else math.nan)
     )
-
-    matrix_header = ["group_type", "group_id", "from_state", *STATES, "n_from_state"]
-    write_csv(output_dir / "markov_transition_counts.csv", matrix_header, count_rows)
-
-    probability_header = [
-        "group_type",
-        "group_id",
-        "from_state",
-        *STATES,
-        "n_from_state",
-        "n_state_observations",
-        "row_sum",
-        "row_status",
-    ]
-    write_csv(
-        output_dir / "markov_transition_probabilities.csv",
-        probability_header,
-        probability_rows,
-    )
-
-    write_csv(
-        output_dir / "markov_stationary_distribution.csv",
-        [
-            "group_type",
-            "group_id",
-            "state",
-            "stationary_probability",
-            "empirical_state_share",
-            "state_observations",
-            "stationary_status",
-        ],
-        stationary_rows,
-    )
-
-    overall = next(row for row in summary_rows if row["group_type"] == "overall")
-    quality["excluded_timestamp_transitions"] = overall["n_timestamp_gaps"]
-    quality["maximum_accepted_timestamp_gap_seconds"] = MAX_TIMESTAMP_GAP_SECONDS
-    if overall["n_timestamp_gaps"]:
-        warnings.append(
-            f"Da loai {overall['n_timestamp_gaps']} chuyen tiep co khoang timestamp "
-            f"khong hop le (cho phep toi da {MAX_TIMESTAMP_GAP_SECONDS:g} giay)."
-        )
-
-    # A separate audit file makes all dropped/used rows transparent.
-    quality_rows = [{"metric": key, "value": value} for key, value in quality.items()]
-    write_csv(
-        output_dir / "markov_data_quality.csv",
-        ["metric", "value"],
-        quality_rows,
-    )
-
     return {
-        "quality": quality,
-        "warnings": warnings,
-        "summary": summary_rows,
-        "overall": overall,
-        "output_dir": output_dir,
+        "counts": counts, "P": P, "outgoing": outgoing,
+        "state_counts": state_counts, "n_obs": n_obs,
+        "n_transitions": int(outgoing.sum()), "empirical": empirical,
+        "pi": pi, "pi_status": pi_status, "stationary_residual": residual,
+        "pgg": pgg, "p_gd": p_gd, "p_dg": p_dg, "p_dd": p_dd,
+        "mean_good_steps": mean_good_steps,
     }
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(
-        description="Phan tich Xich Markov cho du lieu Wi-Fi UIT"
-    )
-    parser.add_argument(
-        "--input",
-        default="data/processed/wifi_markov_internet.csv",
-        help="Duong dan file Markov CSV (mac dinh: data/processed/wifi_markov_internet.csv)",
-    )
-    parser.add_argument(
-        "--output-dir",
-        default="results/tv2_kq",
-        help="Thu muc xuat ket qua (mac dinh: results/tv2_kq)",
-    )
-    args = parser.parse_args()
+def fmt(x):
+    if x is None or not np.isfinite(x):
+        return ""
+    return f"{float(x):.10f}"
 
-    root = project_root()
+
+def write_csv(path: Path, rows, fieldnames=None):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if fieldnames is None:
+        fieldnames = list(rows[0].keys()) if rows else []
+    with path.open("w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fieldnames, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def run(input_path: Path, output_dir: Path):
+    df = read_input(input_path)
+    audit = build_transition_audit(df)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    summary_rows, count_rows, prob_rows, stationary_rows = [], [], [], []
+    group_results = {}
+
+    for group_type, group_id, session_set in group_definitions(df):
+        gdf = df[df["session_id"].isin(session_set)]
+        gedges = audit[audit["session_id"].isin(session_set)]
+        result = analyze_group(gdf, gedges)
+        group_results[(group_type, group_id)] = result
+        excluded_ts = int((~gedges["included_primary"] & gedges["decision"].str.startswith("EXCLUDED_TIMESTAMP")).sum())
+        summary_rows.append({
+            "group_type": group_type,
+            "group_id": group_id,
+            "n_observations": result["n_obs"],
+            "n_valid_transitions": result["n_transitions"],
+            "n_timestamp_excluded_transitions": excluded_ts,
+            "n_short_interval_warnings_retained": int(gedges["short_interval_warning_lt_0_75s"].sum()),
+            "P_Good_to_Good": fmt(result["pgg"]),
+            "P_Good_to_Disconnected": fmt(result["p_gd"]),
+            "P_Disconnected_to_Good": fmt(result["p_dg"]),
+            "P_Disconnected_to_Disconnected": fmt(result["p_dd"]),
+            "stationary_P_Good": fmt(result["pi"][0] if result["pi"] is not None else math.nan),
+            "empirical_Good_share": fmt(result["empirical"][0]),
+            "expected_consecutive_Good_steps": fmt(result["mean_good_steps"]),
+            "stationary_status": result["pi_status"],
+            "states_without_outgoing_transitions": ";".join(
+                STATES[i] for i, n in enumerate(result["outgoing"]) if n == 0
+            ),
+        })
+        for i, state in enumerate(STATES):
+            c = {"group_type": group_type, "group_id": group_id, "from_state": state}
+            p = {"group_type": group_type, "group_id": group_id, "from_state": state}
+            c.update({STATES[j]: int(result["counts"][i, j]) for j in range(4)})
+            p.update({STATES[j]: fmt(result["P"][i, j]) for j in range(4)})
+            c["n_from_state"] = int(result["outgoing"][i])
+            p["n_from_state"] = int(result["outgoing"][i])
+            p["row_sum"] = fmt(np.nansum(result["P"][i, :]) if result["outgoing"][i] else math.nan)
+            p["row_status"] = "OK" if result["outgoing"][i] else "NO_OUTGOING_TRANSITIONS"
+            count_rows.append(c)
+            prob_rows.append(p)
+        for i, state in enumerate(STATES):
+            stationary_rows.append({
+                "group_type": group_type, "group_id": group_id, "state": state,
+                "stationary_probability": fmt(result["pi"][i] if result["pi"] is not None else math.nan),
+                "empirical_state_share": fmt(result["empirical"][i]),
+                "state_observations": int(result["state_counts"][state]),
+                "stationary_status": result["pi_status"],
+            })
+
+    # timestamp/data-quality summary
+    excluded = audit[~audit["included_primary"]]
+    primary = audit[audit["included_primary"]]
+    data_quality_rows = [
+        {"metric": "internet_observations_used", "value": len(df), "note": "Rows retained for state-frequency summaries."},
+        {"metric": "sessions", "value": df["session_id"].nunique(), "note": "Unique session_id values."},
+        {"metric": "candidate_consecutive_sequence_pairs", "value": len(audit), "note": "Pairs with rows adjacent after sorting inside each session."},
+        {"metric": "primary_valid_transitions", "value": len(primary), "note": "Same session, consecutive sequence, valid increasing timestamps, elapsed <= 1.5 seconds."},
+        {"metric": "timestamp_gap_exclusions_gt_1_5s", "value": int((audit["decision"] == "EXCLUDED_TIMESTAMP_GAP_GT_1_5S").sum()), "note": "The audited L08_PUB_MOR sequence 272->273 is excluded."},
+        {"metric": "sequence_gap_exclusions", "value": int((audit["decision"] == "EXCLUDED_SEQUENCE_GAP").sum()), "note": "No bridging across sequence gaps."},
+        {"metric": "subsecond_intervals_lt_1s_retained", "value": int(audit["subsecond_interval_lt_1s"].sum()), "note": "Sub-second timestamp intervals; retained under the primary >1.5s gap rule. Review cadence caveat."},
+        {"metric": "short_interval_warnings_lt_0_75s_retained", "value": int(audit["short_interval_warning_lt_0_75s"].sum()), "note": "More extreme short intervals; flagged but retained under the primary >1.5s gap rule."},
+        {"metric": "non_increasing_or_invalid_timestamp_exclusions", "value": int(audit["decision"].isin(["EXCLUDED_INVALID_TIMESTAMP", "EXCLUDED_NON_INCREASING_TIMESTAMP"]).sum()), "note": "Invalid or non-increasing timestamps are excluded."},
+        {"metric": "timestamp_gap_threshold_seconds", "value": MAX_GAP_SECONDS, "note": "Primary exclusion threshold."},
+        {"metric": "short_interval_warning_threshold_seconds", "value": SHORT_INTERVAL_WARNING_SECONDS, "note": "Warning threshold; not an exclusion threshold."},
+    ]
+    audit.to_csv(output_dir / "markov_timestamp_transition_audit.csv", index=False, encoding="utf-8-sig")
+    write_csv(output_dir / "markov_data_quality.csv", data_quality_rows)
+    write_csv(output_dir / "markov_summary.csv", summary_rows)
+    write_csv(output_dir / "markov_transition_counts.csv", count_rows)
+    write_csv(output_dir / "markov_transition_probabilities.csv", prob_rows)
+    write_csv(output_dir / "markov_stationary_distribution.csv", stationary_rows)
+
+    # validation report
+    val_rows = []
+    for (gt, gid), res in group_results.items():
+        complete = np.isfinite(res["P"]).all()
+        row_sum_err = float(np.max(np.abs(res["P"].sum(axis=1) - 1))) if complete else math.nan
+        matrix_check = "PASS" if complete and row_sum_err < 1e-7 else ("INCOMPLETE" if not complete else "FAIL")
+        stationary_check = "PASS" if res["pi"] is not None and res["stationary_residual"] < 1e-7 else "NOT_AVAILABLE"
+        val_rows.append({
+            "group_type": gt, "group_id": gid,
+            "transition_matrix_check": matrix_check,
+            "max_row_sum_error": fmt(row_sum_err),
+            "states_without_outgoing_transitions": ";".join(STATES[i] for i,n in enumerate(res["outgoing"]) if n == 0),
+            "stationary_check": stationary_check,
+            "stationary_error": fmt(res["stationary_residual"]),
+            "stationary_sum_error": fmt(abs(res["pi"].sum()-1) if res["pi"] is not None else math.nan),
+            "note": res["pi_status"],
+        })
+    write_csv(output_dir / "markov_validation_report.csv", val_rows)
+
+    overall = next(r for r in summary_rows if r["group_type"] == "overall")
+    print("MARKOV TIMESTAMP-AWARE ANALYSIS COMPLETED")
+    print("Observations:", len(df))
+    print("Sessions:", df.session_id.nunique())
+    print("Candidate adjacent pairs:", len(audit))
+    print("Valid transitions:", overall["n_valid_transitions"])
+    print("Timestamp exclusions:", overall["n_timestamp_excluded_transitions"])
+    print("Sub-second intervals retained:", int(audit["subsecond_interval_lt_1s"].sum()))
+    print("Very short intervals (<0.75s) flagged:", overall["n_short_interval_warnings_retained"])
+    print("P(Good->Good):", overall["P_Good_to_Good"])
+    print("Stationary Good:", overall["stationary_P_Good"])
+    print("Output:", output_dir)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", default="data/processed/wifi_markov_internet.csv")
+    parser.add_argument("--output-dir", default="results/tv2_kq")
+    args = parser.parse_args()
+    project_root = Path(__file__).resolve().parents[2]
     input_path = Path(args.input)
     if not input_path.is_absolute():
-        input_path = root / input_path
+        input_path = project_root / input_path
     output_dir = Path(args.output_dir)
     if not output_dir.is_absolute():
-        output_dir = root / output_dir
-
-    try:
-        result = run_analysis(input_path, output_dir)
-    except (FileNotFoundError, ValueError, OSError) as error:
-        print(f"LOI: {error}", file=sys.stderr)
-        return 1
-
-    quality = result["quality"]
-    overall = result["overall"]
-
-    print("\nDA HOAN THANH PHAN TICH MARKOV")
-    print(f"File dau vao: {input_path}")
-    print(f"So dong ban dau: {quality['input_rows']}")
-    print(f"So quan sat duoc su dung: {quality['used_rows']}")
-    print(f"So session: {quality['sessions']}")
-    print(f"So dia diem: {quality['locations']}")
-    print(f"So chuyen tiep hop le (overall): {overall['n_valid_transitions']}")
-    print(f"So khoang gap sequence (overall): {overall['n_sequence_gaps']}")
-    print(f"So khoang timestamp bi loai (overall): {overall['n_timestamp_gaps']}")
-    print(f"P(Good -> Good): {overall['P_Good_to_Good'] or 'N/A'}")
-    print(f"P(Good -> Disconnected): {overall['P_Good_to_Disconnected'] or 'N/A'}")
-    print(f"P(Disconnected -> Good): {overall['P_Disconnected_to_Good'] or 'N/A'}")
-    print(f"Phan phoi dung Good: {overall['stationary_P_Good'] or 'N/A'}")
-    print(f"Ty le Good quan sat: {overall['empirical_Good_share'] or 'N/A'}")
-    print(f"Trang thai phan phoi dung: {overall['stationary_status']}")
-    print(f"Ket qua da luu tai: {output_dir}")
-
-    if result["warnings"]:
-        print("\nCANH BAO DU LIEU:")
-        for warning in result["warnings"]:
-            print(f"- {warning}")
-
-    print("\nCac file ket qua:")
-    for filename in [
-        "markov_summary.csv",
-        "markov_transition_counts.csv",
-        "markov_transition_probabilities.csv",
-        "markov_stationary_distribution.csv",
-        "markov_data_quality.csv",
-    ]:
-        print(f"- {output_dir / filename}")
-
-    return 0
+        output_dir = project_root / output_dir
+    run(input_path, output_dir)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

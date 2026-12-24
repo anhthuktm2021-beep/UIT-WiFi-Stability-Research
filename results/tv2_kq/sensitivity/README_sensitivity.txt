@@ -1,11 +1,1 @@
-SENSITIVITY ANALYSIS - UIT WIFI MARKOV
-Scenario A: all valid Internet observations (primary analysis).
-Scenario B: exclude the four flagged sessions (sensitivity analysis only).
-Excluded sessions: L10_PUB_AFT, L13_PUB_AFT, L13_PUB_MOR, L14_PUB_AFT
-Missing requested exclusions: None
-Scenario A observations/sessions/transitions: 9000/30/8970
-Scenario B observations/sessions/transitions: 7800/26/7774
-Scenario A stationary status: PASS_UNIQUE
-Scenario B stationary status: PASS_UNIQUE
-Important: This analysis measures the effect of omitting flagged Internet-probe sessions; it does not prove those sessions are erroneous.
-Do not replace Scenario A with Scenario B unless an independent data-quality rule justifies exclusion.
+Timestamp-aware sensitivity analysis. Scenario A is primary and retains all 30 sessions. Both scenarios remove transitions with timestamp gaps >1.5s, including L08_PUB_MOR 272->273. Scenario B additionally excludes four previously flagged sessions and is supplementary only. Short positive intervals <0.75s are flagged but retained. See markov_timestamp_transition_audit.csv.

@@ -37,7 +37,7 @@ Tệp có 9.000 quan sát Internet, 30 phiên tại 15 địa điểm, mỗi phi
 | Số quan sát mỗi phiên | 300 |
 | Số cặp sequence liên tiếp ứng viên | 8.970 |
 | Chuyển tiếp được giữ sau audit timestamp | **8.969** |
-| Chuyển tiếp bị loại do khoảng timestamp > 2 giây | **1** |
+| Chuyển tiếp bị loại do khoảng timestamp > 1,5 giây | **1** |
 
 ### 2.2. Không gian trạng thái
 
@@ -67,9 +67,9 @@ Trong phiên bản cập nhật, một chuyển tiếp chỉ được tính khi:
 1. Hai quan sát thuộc cùng `session_id`.
 2. `sequence_to = sequence_from + 1`.
 3. Hai timestamp đọc được và tăng nghiêm ngặt.
-4. Khoảng thời gian giữa hai timestamp không vượt quá 2,0 giây.
+4. Khoảng thời gian giữa hai timestamp không vượt quá 1,5 giây, theo quy ước xử lý timestamp của dự án.
 
-Các phiên khác nhau không được nối với nhau. Chuyển tiếp qua khoảng trống sequence hoặc khoảng timestamp lớn hơn 2,0 giây không được tính.
+Các phiên khác nhau không được nối với nhau. Chuyển tiếp qua khoảng trống sequence hoặc khoảng timestamp lớn hơn 1,5 giây không được tính.
 
 ### 3.2. Chuyển tiếp timestamp bất thường được loại
 
@@ -98,7 +98,7 @@ Vì vậy số bộ ba giảm từ 8.940 xuống:
 
 ### 3.3. Cảnh báo cadence timestamp
 
-Audit cũng ghi nhận 27 khoảng thời gian dương nhỏ hơn 0,75 giây; các khoảng này nằm trong đoạn cuối phiên L08_PUB_MOR. Chúng được **đánh dấu cảnh báo nhưng vẫn giữ trong phân tích chính** theo quy tắc loại khoảng dài hơn 2,0 giây ở trên. Tổng số khoảng timestamp dưới 1 giây trong dữ liệu là 1.695, phần lớn gần 1 giây do độ chính xác mili-giây; 27 khoảng dưới 0,75 giây là các trường hợp cần chú ý hơn.
+Audit cũng ghi nhận 27 khoảng thời gian dương nhỏ hơn 0,75 giây; các khoảng này nằm trong đoạn cuối phiên L08_PUB_MOR. Chúng được **đánh dấu cảnh báo nhưng vẫn giữ trong phân tích chính** theo quy tắc loại khoảng dài hơn 1,5 giây ở trên. Audit không có khoảng nào từ 1,5 đến 2,0 giây, nên việc thống nhất ngưỡng từ 2,0 xuống 1,5 giây không làm thay đổi các chuyển tiếp được giữ. Tổng số khoảng timestamp dưới 1 giây trong dữ liệu là 1.695; 27 khoảng dưới 0,75 giây là các trường hợp cần chú ý hơn.
 
 Vì vậy, trong bản cập nhật này, một bước Markov được diễn giải là **một bước quan sát liên tiếp**, không khẳng định mọi bước đều cách nhau chính xác một giây. Đại lượng thời gian chạy liên tiếp Good được đổi tên thành số bước/quan sát liên tiếp kỳ vọng, không gọi là số giây thực đo.
 
@@ -194,7 +194,7 @@ Các chỉ số chính:
 
 Khi trạng thái hiện tại là Good, xác suất quan sát kế tiếp tiếp tục Good khoảng 35,50%. Khi trạng thái hiện tại là Disconnected, xác suất tiếp tục Disconnected khoảng 59,71%.
 
-![Heatmap ma trận chuyển trạng thái tổng thể](results/tv2_kq/figures/markov_heatmap_overall.png)
+![Heatmap ma trận chuyển trạng thái tổng thể](../results/tv2_kq/figures/markov_heatmap_overall.png)
 
 ### 5.3. Phân phối dừng tổng thể
 
@@ -237,7 +237,7 @@ Không diễn giải thành 1,5504 giây do cadence timestamp không hoàn toàn
 | L14 | 598 | 0.00% | 14 | 2.34% |
 | L15 | 598 | 33.33% | 174 | 29.29% |
 
-![So sánh P Good chuyển Good theo địa điểm](results/tv2_kq/figures/markov_p_good_good_by_location.png)
+![So sánh P Good chuyển Good theo địa điểm](../results/tv2_kq/figures/markov_p_good_good_by_location.png)
 
 Nhận xét:
 
@@ -290,7 +290,7 @@ results/tv2_kq/markov_data_quality.csv
 
 ## 9. Phân tích độ nhạy sau khi cập nhật timestamp
 
-Hai kịch bản đều áp dụng cùng quy tắc timestamp: loại cạnh có Δt > 2,0 giây, bao gồm L08_PUB_MOR 272 → 273.
+Hai kịch bản đều áp dụng cùng quy tắc timestamp: loại cạnh có Δt > 1,5 giây, bao gồm L08_PUB_MOR 272 → 273.
 
 - Scenario A: giữ đủ 30 phiên.
 - Scenario B: loại thêm bốn phiên được gắn cờ trong audit Gateway–Internet: L10_PUB_AFT, L13_PUB_AFT, L13_PUB_MOR, L14_PUB_AFT. Đây là phép thử bổ sung, không thay thế phân tích chính.
@@ -325,7 +325,7 @@ Mức ý nghĩa \(\alpha=0,05\).
 
 ### 10.2. Quy tắc chuỗi và bộ ba
 
-Script `analysis/tv2_markov/markov_order_test.py` hiện áp dụng cùng quy tắc timestamp với phân tích ma trận. Khi Δt > 2,0 giây, chuỗi được tách thành hai đoạn; không tạo bộ ba băng qua khoảng ngắt.
+Script `analysis/tv2_markov/markov_order_test.py` hiện áp dụng cùng quy tắc timestamp với phân tích ma trận. Khi Δt > 1,5 giây, chuỗi được tách thành hai đoạn; không tạo bộ ba băng qua khoảng ngắt.
 
 Với cạnh L08_PUB_MOR 272 → 273 bị loại, hai bộ ba (271,272,273) và (272,273,274) bị loại. Do đó:
 
@@ -360,7 +360,7 @@ Với cạnh L08_PUB_MOR 272 → 273 bị loại, hai bộ ba (271,272,273) và 
 
 Vì \(0,706>0,05\), chưa đủ bằng chứng bác bỏ \(H_0\). AIC và BIC cũng ưu tiên mô hình bậc một do mô hình bậc hai có độ phức tạp lớn hơn.
 
-![Phân phối LR Bootstrap sau timestamp audit](results/tv2_kq/markov_order_test/markov_order_test_bootstrap.png)
+![Phân phối LR Bootstrap sau timestamp audit](../results/tv2_kq/markov_order_test/markov_order_test_bootstrap.png)
 
 Kết luận thích hợp là dữ liệu hiện tại chưa cho thấy cải thiện bậc hai có ý nghĩa thống kê trong thiết kế kiểm định này; không khẳng định Markov bậc một đúng tuyệt đối.
 
@@ -387,33 +387,26 @@ Kết quả tổng thể mới có \(P(Good\rightarrow Good)=35,50\%\), \(P(Disc
 ### 13.1. Cấu trúc thư mục
 
 ```text
-TV2_Markov_Timestamp_Updated/
-├── BAO_CAO_THANH_VIEN_2_MARKOV.md
-├── README_TV2_MARKOV.md
-├── CHANGELOG_TIMESTAMP_UPDATE.md
-├── data/
-│   └── processed/
-│       └── wifi_markov_internet.csv
-├── analysis/
-│   └── tv2_markov/
-│       ├── markov_analysis.py
-│       ├── markov_validation.py
-│       ├── sensitivity_analysis.py
-│       ├── markov_order_test.py
-│       ├── plot_markov_results.py
-│       └── run_all_tv2.py
-└── results/
-    └── tv2_kq/
-        ├── markov_data_quality.csv
-        ├── markov_timestamp_transition_audit.csv
-        ├── markov_summary.csv
-        ├── markov_transition_counts.csv
-        ├── markov_transition_probabilities.csv
-        ├── markov_stationary_distribution.csv
-        ├── markov_validation_report.csv
-        ├── sensitivity/
-        ├── markov_order_test/
-        └── figures/
+UIT-WiFi-Stability-Research/
+├── docs/BAO_CAO_THANH_VIEN_2_MARKOV.md
+├── analysis/tv2_markov/
+│   ├── markov_analysis.py
+│   ├── markov_validation.py
+│   ├── sensitivity_analysis.py
+│   ├── markov_order_test.py
+│   ├── plot_markov_results.py
+│   └── run_all_tv2.py
+└── results/tv2_kq/
+    ├── markov_data_quality.csv
+    ├── markov_timestamp_transition_audit.csv
+    ├── markov_summary.csv
+    ├── markov_transition_counts.csv
+    ├── markov_transition_probabilities.csv
+    ├── markov_stationary_distribution.csv
+    ├── markov_validation_report.csv
+    ├── sensitivity/
+    ├── markov_order_test/
+    └── figures/
 ```
 
 ### 13.2. Lệnh chạy trên Windows CMD

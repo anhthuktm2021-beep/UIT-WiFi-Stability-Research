@@ -1,5 +1,5 @@
-﻿session_id,location_id,time_slot,n_observations,n_valid_transitions,count_Good,count_Fair,count_Weak,count_Disconnected,share_Good,share_Fair,share_Weak,share_Disconnected
-L10_PUB_AFT,L10,Afternoon,300,299,0,1,0,299,0.00000000,0.00333333,0.00000000,0.99666667
-L13_PUB_AFT,L13,Afternoon,300,299,0,1,0,299,0.00000000,0.00333333,0.00000000,0.99666667
-L13_PUB_MOR,L13,Morning,300,299,0,1,8,291,0.00000000,0.00333333,0.02666667,0.97000000
-L14_PUB_AFT,L14,Afternoon,300,299,7,0,0,293,0.02333333,0.00000000,0.00000000,0.97666667
+﻿session_id,n_observations,reason
+L10_PUB_AFT,300,Flagged in prior Gateway-vs-Internet audit for very high Internet non-response; retained in primary analysis and excluded only in supplementary Scenario B.
+L13_PUB_AFT,300,Flagged in prior Gateway-vs-Internet audit for very high Internet non-response; retained in primary analysis and excluded only in supplementary Scenario B.
+L13_PUB_MOR,300,Flagged in prior Gateway-vs-Internet audit for very high Internet non-response; retained in primary analysis and excluded only in supplementary Scenario B.
+L14_PUB_AFT,300,Flagged in prior Gateway-vs-Internet audit for very high Internet non-response; retained in primary analysis and excluded only in supplementary Scenario B.

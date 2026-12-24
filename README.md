@@ -23,7 +23,7 @@ Repository khảo sát các câu hỏi sau:
 Báo cáo chi tiết và các bảng/biểu đồ đã tạo được lưu trong repository:
 
 - [Báo cáo nghiên cứu TV3](docs/Bao_cao_nghien_cuu_WiFi_TV3.md) — tổng hợp kết quả Poisson/NB2, kiểm định interarrival và mô phỏng Markov 30 phút.
-- [Báo cáo Markov TV2 (bundle ZIP)](docs/BAO_CAO_THANH_VIEN_2_MARKOV_bundle.zip) — báo cáo cùng một số bảng và hình Markov.
+- [Báo cáo Markov TV2](docs/BAO_CAO_THANH_VIEN_2_MARKOV.md) — bản cập nhật có audit timestamp, kết quả và hướng dẫn tái lập.
 - [Quy trình thu thập dữ liệu](docs/DATA_COLLECTION_PROTOCOL.md) — thiết kế lấy mẫu, hai đích ping và quy tắc xử lý khoảng đo bất thường.
 - [Từ điển dữ liệu](docs/DATA_DICTIONARY.md) — mô tả các tập CSV đã xử lý và các cột.
 - [Hướng dẫn ánh xạ địa điểm](docs/LOCATION_GUIDE.md) — mã địa điểm và các lưu ý metadata.
@@ -37,7 +37,7 @@ Một số kết quả tổng hợp hiện có trong phiên bản repository nà
 - Trong kiểm định ghép cặp theo phiên bản phân tích timestamp hiện tại, tỷ lệ sự kiện buổi sáng cao hơn buổi chiều; kết quả sát ngưỡng 5% và cần diễn giải thận trọng.
 - Kết quả 30 phút là ngoại suy từ các phiên đo 5 phút; xác suất rất nhỏ được trình bày trên thang log để tránh hiểu nhầm rằng không có lần mô phỏng thành công nghĩa là xác suất thực bằng 0.
 
-Các con số trên là tóm tắt định hướng, không thay thế bảng kết quả, phương pháp và cảnh báo trong từng báo cáo. Một số artifact TV2 trong bundle được tạo ở phiên bản trước lần cập nhật audit timestamp; đối chiếu ghi chú và nguồn kết quả trong báo cáo TV3 trước khi ghép các số liệu giữa hai phần.
+Các con số trên là tóm tắt định hướng, không thay thế bảng kết quả, phương pháp và cảnh báo trong từng báo cáo. Artifact Markov TV2 được cập nhật theo audit timestamp; xem báo cáo TV2 để biết quy tắc loại chuyển tiếp và giới hạn diễn giải.
 
 ## Thiết kế đo và quy ước trạng thái
 

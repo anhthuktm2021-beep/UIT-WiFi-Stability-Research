@@ -63,6 +63,14 @@ location,L15,Good,58,58,28,30,174
 location,L15,Fair,62,56,33,28,179
 location,L15,Weak,21,29,31,24,105
 location,L15,Disconnected,34,36,12,58,140
+time_slot,Afternoon,Good,406,303,150,163,1022
+time_slot,Afternoon,Fair,296,493,178,241,1208
+time_slot,Afternoon,Weak,152,173,144,137,606
+time_slot,Afternoon,Disconnected,171,241,131,1106,1649
+time_slot,Morning,Good,336,389,72,271,1068
+time_slot,Morning,Fair,390,567,123,404,1484
+time_slot,Morning,Weak,76,111,50,95,332
+time_slot,Morning,Disconnected,262,419,85,834,1600
 location_time_slot,L01_Afternoon,Good,60,35,22,17,134
 location_time_slot,L01_Afternoon,Fair,25,20,12,15,72
 location_time_slot,L01_Afternoon,Weak,23,11,6,8,48
@@ -183,11 +191,3 @@ location_time_slot,L15_Morning,Good,39,31,13,21,104
 location_time_slot,L15_Morning,Fair,33,21,6,21,81
 location_time_slot,L15_Morning,Weak,6,4,2,14,26
 location_time_slot,L15_Morning,Disconnected,26,25,5,32,88
-time_slot,Afternoon,Good,406,303,150,163,1022
-time_slot,Afternoon,Fair,296,493,178,241,1208
-time_slot,Afternoon,Weak,152,173,144,137,606
-time_slot,Afternoon,Disconnected,171,241,131,1106,1649
-time_slot,Morning,Good,336,389,72,271,1068
-time_slot,Morning,Fair,390,567,123,404,1484
-time_slot,Morning,Weak,76,111,50,95,332
-time_slot,Morning,Disconnected,262,419,85,834,1600

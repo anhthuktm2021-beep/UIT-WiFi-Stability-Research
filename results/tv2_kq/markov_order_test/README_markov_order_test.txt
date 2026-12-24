@@ -1,36 +1,26 @@
-KIEM DINH MARKOV BAC MOT SO VOI BAC HAI
+KIEM DINH MARKOV BAC MOT VA BAC HAI - CO XET TIMESTAMP
 
-Du lieu: C:\Users\Admin\Downloads\anhthuktm2021-beep-UIT-WiFi-Stability-Research-8fc0733\data\processed\wifi_markov_internet.csv
-So session: 30
-So quan sat hop le: 9000
-So doan lien tuc: 30
-So khoang gap sequence: 0
-So bo ba (X[t-1], X[t], X[t+1]) duoc dung: 8940
+Input: /workspaces/UIT-WiFi-Stability-Research/anhthuktm2021-beep/UIT-WiFi-Stability-Research/data/processed/wifi_markov_internet.csv
+Timestamp break rule: split if elapsed time > 1.5s.
+Sub-second intervals retained: 1695; intervals < 0.75s flagged but retained.
+Excluded timestamp break(s): 1
+Sequence gaps: 0
+Valid transitions: 8969
+Triple windows used: 8938
 
-H0: P(X[t+1] | X[t], X[t-1]) = P(X[t+1] | X[t])
-H1: Thong tin X[t-1] cung giup du doan X[t+1].
+H0: P(X[t+1] | X[t], X[t-1]) = P(X[t+1] | X[t]).
+H1: the previous state adds predictive information.
 
-Phuong phap:
-- So sanh conditional log-likelihood bac 1 va bac 2 tren CUNG bo ba quan sat.
-- Uoc luong ma tran Markov bac 1 rieng cho tung session de giam anh huong
-  khac biet giua dia diem/buoi.
-- Parametric bootstrap duoi H0 voi 1999 lan lap.
-- Jeffreys smoothing alpha=0.5 chi dung de mo phong duoi H0;
-  log-likelihood quan sat duoc tinh bang MLE khong lam tron.
-- Khong noi session va khong noi qua khoang sequence bi khuyet.
+LR = 919.88986090
+Bootstrap reps = 1999; exceedances = 1411; p = 0.706000
+AIC order 1 = 18682.3025; order 2 = 19520.4126
+BIC order 1 = 21024.6646; order 2 = 28101.9758
+Conclusion: Chưa đủ bằng chứng bác bỏ H0; dữ liệu chưa cho thấy cải thiện bậc hai có ý nghĩa.
 
-Ket qua:
-LR = 921.64551406
-Bootstrap p-value = 0.654000
-AIC bac 1 = 18691.059365; AIC bac 2 = 19527.413851
-BIC bac 1 = 21033.495351; BIC bac 2 = 28109.247510
-Mo hinh duoc BIC uu tien: ORDER_1
-
-Ket luan:
-Chua co du bang chung de bac bo H0 bac mot. Khong ket luan rang Markov bac mot chac chan dung; chi noi du lieu chua cho thay cai thien bac hai co y nghia.
-
-LUU Y:
-- Bootstrap p-value la kiem dinh plug-in theo mo hinh bac 1 rieng moi session.
-- Khong bac bo H0 khong co nghia chung minh H0 dung tuyet doi.
-- Ket qua nay danh gia phu thuoc bac 2; chua tu dong kiem tra cac gia dinh khac
-  nhu dong nhat theo thoi gian, tinh dung yen, hay anh huong cua bien ngoai.
+Important: the 44.627-second interval L08_PUB_MOR sequence 272->273 splits the
+segment. Both order-2 triple windows that cross this break are excluded:
+(271,272,273) and (272,273,274). Therefore 8,940 old triples become 8,938.
+The 27 positive sub-0.75-second intervals in the same session are retained
+under the agreed >1.5s gap exclusion rule but reported as cadence warnings.
+The test is a plug-in parametric bootstrap under a session-specific order-1 null;
+non-rejection does not prove the first-order assumption is exactly true.
