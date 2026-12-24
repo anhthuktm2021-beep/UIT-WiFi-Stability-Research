@@ -1,2 +1,0 @@
-number_of_sessions,number_of_locations,total_disconnect_events,total_interarrival_observations,overall_mean_interarrival_sec,overall_interarrival_cv,n_interarrival,estimated_mean_gap,estimated_lambda_per_sec,ks_statistic,bootstrap_p_value,gof_interpretation
-30,15,1322,1292,6.559597523219814,1.7002339064321617,1292,6.559597523219814,0.15244837758112095,0.26280051749635824,0.0001999600079984003,Reject Exponential fit

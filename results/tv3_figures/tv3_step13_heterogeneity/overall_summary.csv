@@ -1,2 +1,0 @@
-number_of_sessions,total_disconnect_events,mean_disconnect_events,variance_disconnect_events,std_disconnect_events,minimum,maximum,fano_factor
-30,1322,44.06666666666667,394.6160919540229,19.86494631138033,2,71,8.954979393812925

@@ -1,2 +1,0 @@
-test,number_of_locations,statistic,p_value,interpretation,note,rate_basis
-Kruskal-Wallis,15,9.986092567868269,0.7631995461765884,Insufficient evidence of location-level exposure-adjusted rate differences,Exploratory comparison of exposure-adjusted event rates; only two sessions per location.,Events per observed exposure minute

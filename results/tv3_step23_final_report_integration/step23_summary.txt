@@ -15,4 +15,4 @@ Step 21 recursive inventory: tables=25; figures=13; catalog=13; missing_figures=
 Warnings:
 None
 
-Output directory: C:\Users\DELL\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\results\tv3_step23_final_report_integration
+Output directory: C:\UIT-WiFi-Stability-Research\results\tv3_step23_final_report_integration

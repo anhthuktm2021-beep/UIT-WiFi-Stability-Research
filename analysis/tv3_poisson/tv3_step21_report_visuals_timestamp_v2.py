@@ -1947,9 +1947,15 @@ if events is not None and markov_audit is not None:
             )
 
             fig, ax = plt.subplots(figsize=(10.5, 6))
+            # NumPy cannot estimate bins automatically when weights are supplied.
+            # Compute Freedman-Diaconis bin edges first, then pass the explicit edges.
+            timestamp_hist_bins = np.histogram_bin_edges(
+                timestamp_interarrival_values,
+                bins="fd"
+            )
             ax.hist(
                 timestamp_interarrival_values,
-                bins="fd",
+                bins=timestamp_hist_bins,
                 weights=np.ones(len(timestamp_interarrival_values)) / len(timestamp_interarrival_values),
                 edgecolor="black",
                 linewidth=0.35,

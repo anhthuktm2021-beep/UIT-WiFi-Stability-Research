@@ -32,7 +32,7 @@ POISSON_FILE = DATA / "wifi_poisson_5min.csv"
 
 STEP18 = RESULTS / "tv3_step18_exponential_gof_timestamp"
 STEP19 = RESULTS / "tv3_step19_stratified_poisson_timestamp_v2"
-STEP20 = RESULTS / "tv3_step20_final_model_selection"
+STEP20 = RESULTS / "tv3_step20_final_model_selection_timestamp_v2"
 STEP21 = RESULTS / "tv3_step21_report_visuals_timestamp_v2"
 STEP22 = RESULTS / "tv3_step22_monte_carlo_30min_v3"
 

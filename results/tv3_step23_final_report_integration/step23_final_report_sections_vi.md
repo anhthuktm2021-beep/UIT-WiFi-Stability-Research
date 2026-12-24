@@ -40,7 +40,7 @@ Khoảng 95% được tạo từ phân phối hậu nghiệm Dirichlet của cá
 
 ## 6. Kiểm tra chất lượng và giới hạn
 
-Step 20: 27/27 checks đạt; Step 21: 88/88 checks đạt; Step 22 v3: 22/22 checks đạt.
+Step 20: 45/45 checks đạt; Step 21: 88/88 checks đạt; Step 22 v3: 22/22 checks đạt.
 
 Kiểm kê đệ quy Step 21 tìm thấy 40 file tổng cộng, gồm 25 file bảng và 13 file hình. Figure catalog khai báo 13 hình; số hình chưa tìm thấy là 0. Các hình thiếu: không có. Step 23 tạo các hình tổng hợp riêng trong thư mục đầu ra của mình; không ghi đè sản phẩm Step 21.
 

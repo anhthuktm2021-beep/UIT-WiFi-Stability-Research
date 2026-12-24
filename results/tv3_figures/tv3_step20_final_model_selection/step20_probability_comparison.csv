@@ -1,9 +1,0 @@
-﻿source_step,source_file,step10_probability__Model,step10_probability__Probability_No_Disconnection,step10_probability__CI_95_Lower,step10_probability__CI_95_Upper,step10_probability__Method,step9_probability_bootstrap__Model,step9_probability_bootstrap__Probability_No_Disconnection,step9_probability_bootstrap__Bootstrap_Mean,step9_probability_bootstrap__CI_95_Lower,step9_probability_bootstrap__CI_95_Upper,step9_probability_bootstrap__Successful_Resamples
-step10_probability,step10_probability_model_comparison.csv,Poisson,7.279303563035369e-20,1.249469147353565e-22,6.541241199040264e-17,Analytical + Session Bootstrap,,,,,,
-step10_probability,step10_probability_model_comparison.csv,Negative Binomial NB2,0.0004198167341940955,8.44410388335902e-09,0.00972056843806686,Analytical + Session Bootstrap,,,,,,
-step10_probability,step10_probability_model_comparison.csv,Markov unconditional,1.1524619695268474e-34,7.085410771994903e-42,6.345315540495663e-29,Matrix Power + Session Bootstrap,,,,,,
-step10_probability,step10_probability_model_comparison.csv,Markov conditional on Connected,1.8196767939897592e-34,1.2225913900216136e-41,9.330721274486516e-29,Matrix Power + Session Bootstrap,,,,,,
-step9_probability_bootstrap,step9_probability_bootstrap_summary.csv,,,,,,Poisson,7.279303563035369e-20,3.8786867142851836e-17,1.249469147353565e-22,6.541241199040264e-17,2000.0
-step9_probability_bootstrap,step9_probability_bootstrap_summary.csv,,,,,,Negative Binomial NB2,0.0004198167341940955,0.001391260546458434,8.44410388335902e-09,0.00972056843806686,1998.0
-step9_probability_bootstrap,step9_probability_bootstrap_summary.csv,,,,,,Markov unconditional,1.1524619695268474e-34,2.18161785906584e-28,7.085410771994903e-42,6.345315540495663e-29,2000.0
-step9_probability_bootstrap,step9_probability_bootstrap_summary.csv,,,,,,Markov conditional on Connected,1.8196767939897592e-34,3.430308154290403e-28,1.2225913900216136e-41,9.330721274486516e-29,2000.0

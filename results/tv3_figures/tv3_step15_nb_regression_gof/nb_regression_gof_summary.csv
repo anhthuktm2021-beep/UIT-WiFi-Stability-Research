@@ -1,2 +1,0 @@
-n,total_events,observed_mean,observed_variance,alpha,observed_gof_statistic,requested_simulations,successful_simulations,failed_simulations,nonconverged_simulations,exceedances,bootstrap_p_value,bootstrap_q025,bootstrap_median,bootstrap_q975,support_max_k
-30,1322,44.06666666666667,394.6160919540229,0.15386501587666998,0.20942698710064578,2000,1997,0,3,1,0.001001001001001001,0.017993341114107053,0.045862080485421876,0.13450543944576657,250

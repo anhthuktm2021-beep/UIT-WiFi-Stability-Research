@@ -1,2 +1,0 @@
-paired_locations,morning_mean_rate,afternoon_mean_rate,mean_rate_difference_morning_minus_afternoon,wilcoxon_statistic,wilcoxon_p_value,wilcoxon_zero_method,wilcoxon_method,wilcoxon_continuity_correction,rate_basis,test_note
-15,10.423948949490638,7.331135537136088,3.0928134123545514,25.0,0.046826465481518996,wilcox,approx,False,Events per observed exposure minute,Two-sided approximate Wilcoxon signed-rank test on paired exposure-adjusted event rates; zero_method=wilcox; continuity correction disabled.

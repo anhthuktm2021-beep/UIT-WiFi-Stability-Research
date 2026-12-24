@@ -2,11 +2,11 @@
 Required source files exist,True,required,Missing=none
 Raw Markov file has expected row count and columns,True,required,Rows=9000; expected=9000; missing_columns=[]
 Raw Markov file contains only UIT Public,True,required,SSID values=['UIT Public']
-Step 20 consistency checks all passed,True,required,Total=27; passed=27; failed=0
+Step 20 consistency checks all passed,True,required,Total=45; passed=45; failed=0
 Step 21 consistency checks all passed,True,required,Total=88; passed=88; failed=0
 Step 22 v3 consistency checks all passed,True,required,Total=22; passed=22; failed=0
 Step 21 report tables inventoried,True,warning,Found 25 table files.
-Step 21 figure catalog available,True,warning,Catalog=C:\Users\DELL\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\anhthuktm2021-beep-UIT-WiFi-Stability-Research-fb53ec2\results\tv3_step21_report_visuals_timestamp_v2\tables\step21_figure_catalog.csv; declared figures=13
+Step 21 figure catalog available,True,warning,Catalog=C:\UIT-WiFi-Stability-Research\results\tv3_step21_report_visuals_timestamp_v2\tables\step21_figure_catalog.csv; declared figures=13
 Step 21 catalog figures exist,True,warning,Declared=13; actual image files=13; missing=[]
 Event file has required interarrival columns,True,required,Missing=none
 Expected disconnect event count,True,required,Observed=1322; expected=1322
@@ -17,7 +17,7 @@ Step 19 Wilcoxon output schema valid,True,required,Missing=none
 "Wilcoxon p-value is finite and within [0, 1]",True,required,p=0.046826465481519; alpha=0.05
 Wilcoxon configuration matches documented method,True,required,method=approx; zero_method=wilcox; continuity_correction=False
 Step 18 timestamp input audit passes,True,required,Passed=5/5
-Step 18 timestamp Exponential GoF matches audited results,True,required,N=1291; pairs=1292.0; excluded=1.0; mean=6.546548412083657; CV=1.705084393749284; KS=0.2557977414634562; bootstrap_p=0.0001999600079984003; replicates=5000.0
+Step 18 timestamp Exponential GoF matches audited results,True,required,N=1291; pairs=1292.0; excluded=1.0; mean=6.546548412083657; CV=1.705084393749284; KS=0.2557977414634562; bootstrap_p=0.0001999600079984; replicates=5000.0
 Step 22 v3 summary schema valid,True,required,Missing=none
 Step 22 has 15 start-Good location estimates,True,required,Rows=15; locations=15
 "Step 22 duration is 1,800 seconds",True,required,Durations=[1800]
